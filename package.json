@@ -1,7 +1,7 @@
 {
-  "name": "lumi-joy",
+  "name": "lumi-music",
   "version": "1.0.10",
-  "description": "Lightning-fast, zero-lag AI coding assistant for TypeScript with instant undo and drag-and-drop customization",
+  "description": "Lightning-fast, zero-lag AI coding and music production assistant with instant undo and drag-and-drop customization",
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -19,7 +19,7 @@
   },
   "bin": {
     "lumi": "dist/index.js",
-    "lumi-joy": "dist/index.js"
+    "lumi-music": "dist/index.js"
   },
   "files": [
     "dist",
@@ -40,27 +40,27 @@
   "author": "William Andrew Cruz <bozoegg@cardsorting.org>",
   "keywords": [
     "lumi",
+    "music",
     "agent",
     "ai-agent",
     "autonomous-agents",
     "llm",
     "cli",
     "tui",
-    "monolith",
-    "broccolidb",
-    "typescript",
-    "codex",
-    "anthropic",
-    "gemini",
-    "framework"
+    "edm",
+    "dubstep",
+    "sound-design",
+    "ableton",
+    "vital",
+    "stems"
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/CardSorting/LUMI-JOY.git"
+    "url": "https://github.com/CardSorting/LUMI-MUSIC.git"
   },
-  "homepage": "https://github.com/lumi-agents/lumi-joy#readme",
+  "homepage": "https://github.com/CardSorting/LUMI-MUSIC#readme",
   "bugs": {
-    "url": "https://github.com/lumi-agents/lumi-joy/issues"
+    "url": "https://github.com/CardSorting/LUMI-MUSIC/issues"
   },
   "scripts": {
     "check": "tsc --noEmit",

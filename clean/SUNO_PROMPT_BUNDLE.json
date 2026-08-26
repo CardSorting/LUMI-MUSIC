@@ -1,0 +1,14 @@
+{
+  "uploadContentDescription": "Full completed festival EDM / Heavy Tearout / Deathstep track at 145 BPM in F PHRYGIAN (3:08 duration, 88 bars, extreme variation). Instrumentation: Heavy transient punch kick with 50Hz sub body, crisp 200Hz punch snare on beat 3 with 3.4kHz crack, pure sine sub-bass at 43.65Hz sidechain-ducked to kick, aggressive metallic FM square screeches with comb filtering, dual-formant vowel growls, 1/16th machine-gun bass chugs, 7-voice detuned supersaw breakdown chords, 8-bar exponential pitch risers, and hype vocal pre-drop chants. Mix features full 7-section festival arrangement (Intro, Buildup 1, Drop 1, Melodic Breakdown, Buildup 2, Climax Drop 2, Outro), professional stereo width, and commercial festival master limiting calibrated at -4.5 LUFS with -0.3 dB True Peak headroom.",
+  "styleTags": "Heavy Tearout / Deathstep, 145 BPM, F PHRYGIAN, Heavy Sub Bass, Metallic Screech, Machine Gun Chug, -4.5 LUFS Master, Festival Headliner Anthem, EDC BassPod, Lost Lands, PK Sound CX800",
+  "suggestedTitle": "145 BPM Heavy Tearout In HYBRID GOLDEN MASTERED",
+  "lyricsStructurePrompt": "[Intro - Atmospheric Chords]\n[Buildup 1 - Rising Snare Roll]\n[Pre-Drop Cut - Silence & Vocal Tag]\n[Drop 1 - Heavy Half-Time Slam]\n[Drop 1 - Machine Chug Switchup]\n[Breakdown - Emotional Supersaw Chords]\n[Buildup 2 - Accelerating Pitch Riser]\n[Drop 2 - Triplet Screech Climax]\n[Outro - Sub Impact DJ Mixing Tail]",
+  "technicalSummary": {
+    "bpm": 145,
+    "keyAndScale": "F PHRYGIAN",
+    "songLength": "3:08",
+    "totalBars": 88,
+    "loudnessLufs": "-4.5 LUFS",
+    "subFundamentalHz": 43.65
+  }
+}

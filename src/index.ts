@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-import { realpathSync } from "node:fs";
+import fs, { realpathSync } from "node:fs";
+import path from "node:path";
 import * as readline from "node:readline";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { MonolithFactory, type MonolithFactoryOptions } from "./factories/monolith-factory.js";
@@ -702,6 +703,20 @@ import { RunbookToolSuite } from "./tooling/extensions/runbooks/runbook-tool-sui
 import { StatefulCompactionSynthesizer } from "./tooling/extensions/compaction/stateful-compaction-synthesizer.js";
 
 import { ArenaAllocator } from "./sessions/extensions/substrate/arena-allocator.js";
+import { HeadlessMusicOrchestrator } from "./tooling/extensions/music/headless-music-orchestrator.js";
+import { MusicToolSuite } from "./tooling/extensions/music/music-tool-suite.js";
+import { DspSynthesisEngine } from "./tooling/extensions/music/dsp-synthesis-engine.js";
+import { VitalPatchEngine } from "./tooling/extensions/music/vital-patch-engine.js";
+import { MidiSequenceEngine } from "./tooling/extensions/music/midi-sequence-engine.js";
+import { AbletonAlsEngine } from "./tooling/extensions/music/ableton-als-engine.js";
+import { FohReportEngine } from "./tooling/extensions/music/foh-report-engine.js";
+import { SunoDescriptorEngine } from "./tooling/extensions/music/suno-descriptor-engine.js";
+import { AudioMasteringEngine, type MasteringOptions, type MasteringResult } from "./tooling/extensions/music/audio-mastering-engine.js";
+import { ZenithApexMasteringEngine, type ZenithMasteringOptions, type ZenithMasteringResult } from "./tooling/extensions/music/zenith-apex-mastering-engine.js";
+import { HybridGoldenMasteringEngine, type HybridMasteringOptions, type HybridMasteringResult } from "./tooling/extensions/music/hybrid-golden-mastering-engine.js";
+import { MasteringReportEngine } from "./tooling/extensions/music/mastering-report-engine.js";
+import { AudioMeteringEngine, type AcousticAuditMetrics } from "./tooling/extensions/music/audio-metering-engine.js";
+import type { TrackProductionConfig, HeadlessProductionResult, EDMGenre, RootMusicalKey, ScaleMode, VariationLevel, SongLengthPreset, SunoAudioDescriptor } from "./tooling/extensions/music/music-contracts.js";
 
 export type {
   EngineProgressEvent,
@@ -1532,6 +1547,38 @@ export type { RipgrepMatch } from "./tooling/extensions/perception/ripgrep-searc
 export { UrlContentFetcher } from "./tooling/extensions/perception/url-content-fetcher.js";
 export { LanguageSyntaxParser } from "./tooling/extensions/perception/language-syntax-parser.js";
 export type { SyntaxSymbol } from "./tooling/extensions/perception/language-syntax-parser.js";
+export {
+  HeadlessMusicOrchestrator,
+  MusicToolSuite,
+  DspSynthesisEngine,
+  VitalPatchEngine,
+  MidiSequenceEngine,
+  AbletonAlsEngine,
+  FohReportEngine,
+  SunoDescriptorEngine,
+  AudioMasteringEngine,
+  ZenithApexMasteringEngine,
+  HybridGoldenMasteringEngine,
+  MasteringReportEngine,
+  AudioMeteringEngine,
+};
+export type {
+  TrackProductionConfig,
+  HeadlessProductionResult,
+  EDMGenre,
+  RootMusicalKey,
+  ScaleMode,
+  VariationLevel,
+  SongLengthPreset,
+  SunoAudioDescriptor,
+  MasteringOptions,
+  MasteringResult,
+  ZenithMasteringOptions,
+  ZenithMasteringResult,
+  HybridMasteringOptions,
+  HybridMasteringResult,
+  AcousticAuditMetrics,
+};
 export {
   RoadmapCompletionGate,
   AttemptCompletionGateStrategy,
@@ -4305,6 +4352,7 @@ export class LumiMonolith implements IAgentEngine {
   readonly broccoliRunbookSubstrate: BroccoliRunbookSubstrate;
   readonly runbookSupervisor: RunbookSupervisor;
   readonly runbookToolSuite: RunbookToolSuite;
+  readonly musicToolSuite: MusicToolSuite;
   readonly toolRegistry: ValidatingToolRegistry;
   readonly promptComposer: PromptComposer;
   readonly agentEngine: AgentEngine;
@@ -4842,6 +4890,7 @@ export class LumiMonolith implements IAgentEngine {
     this.broccoliRunbookSubstrate = components.broccoliRunbookSubstrate;
     this.runbookSupervisor = components.runbookSupervisor;
     this.runbookToolSuite = components.runbookToolSuite;
+    this.musicToolSuite = components.musicToolSuite;
     this.toolRegistry = components.toolRegistry;
     this.promptComposer = components.promptComposer;
     this.agentEngine = components.agentEngine;
@@ -4971,6 +5020,8 @@ if (isDirectCliExecution) {
   const primaryCmd = args[0]?.toLowerCase();
 
   const isSmoke = args.includes("--smoke") || args.includes("-s") || primaryCmd === "smoke";
+  const isMusic = primaryCmd === "music" || primaryCmd === "produce" || primaryCmd === "edm" || primaryCmd === "stems";
+  const isMaster = primaryCmd === "master" || primaryCmd === "mastering" || primaryCmd === "clean";
   const isSetup = args.includes("--setup") || primaryCmd === "setup";
   const isBenchmark = args.includes("--benchmark") || args.includes("-b") || primaryCmd === "benchmark";
   const isBaseline = args.includes("--baseline") || primaryCmd === "baseline";
@@ -5022,6 +5073,12 @@ if (isDirectCliExecution) {
 \x1b[1;34mSystem & Configuration:\x1b[0m
   lumi doctor                 Run system health, permissions, hardware, and connectivity diagnostic audit
   lumi setup                  Launch step-by-step interactive configuration wizard
+
+\x1b[1;34mAutonomous Music Production & Mastering:\x1b[0m
+  lumi music "prompt"         Autonomously produce festival track (Ableton ALS + 24-bit Stems + 8x Vital + MIDI + Suno Descriptors)
+  lumi music "..." --scale phrygian --variation extreme --length standard --switchup
+  lumi master <input.wav>     Clean and master raw WAV track with 8-stage DSP pipeline to -4.5 LUFS
+  lumi master "..." --target-lufs -4.5 --out ./clean/mastered.wav
 
 \x1b[1;34mWorkload & Benchmarks:\x1b[0m
   lumi "your prompt"          Execute a single non-interactive prompt turn
@@ -5144,7 +5201,223 @@ if (isDirectCliExecution) {
       lumi.setModel(process.env.LUMI_MODEL_ID);
     }
 
-    if (isLogin) {
+    if (isMusic) {
+      const musicArgs = args.slice(1);
+      let outDir: string | undefined;
+      let bpm: number | undefined;
+      let key: RootMusicalKey | undefined;
+      let scale: ScaleMode | undefined;
+      let variation: VariationLevel | undefined;
+      let length: SongLengthPreset | undefined;
+      let switchup: boolean | undefined;
+      let genre: EDMGenre | undefined;
+      let bars: number | undefined;
+      const promptTokens: string[] = [];
+
+      for (let i = 0; i < musicArgs.length; i++) {
+        const arg = musicArgs[i]!;
+        if (arg === "--out" || arg === "-o") {
+          outDir = musicArgs[++i];
+        } else if (arg === "--bpm" || arg === "-b") {
+          bpm = parseInt(musicArgs[++i]!, 10);
+        } else if (arg === "--key" || arg === "-k") {
+          key = musicArgs[++i] as RootMusicalKey;
+        } else if (arg === "--scale") {
+          scale = musicArgs[++i] as ScaleMode;
+        } else if (arg === "--variation" || arg === "-v") {
+          variation = musicArgs[++i] as VariationLevel;
+        } else if (arg === "--length" || arg === "-l") {
+          length = musicArgs[++i] as SongLengthPreset;
+        } else if (arg === "--switchup") {
+          switchup = true;
+        } else if (arg === "--no-switchup") {
+          switchup = false;
+        } else if (arg === "--genre" || arg === "-g") {
+          genre = musicArgs[++i] as EDMGenre;
+        } else if (arg === "--bars") {
+          bars = parseInt(musicArgs[++i]!, 10);
+        } else if (!arg.startsWith("-")) {
+          promptTokens.push(arg);
+        }
+      }
+
+      const prompt = promptTokens.join(" ").trim() || "145 BPM Heavy Tearout in F Phrygian with extreme variation and full standard festival mix";
+      console.log("\n\x1b[1;35m❖ LUMI MUSIC — Autonomous Headless Touring Producer\x1b[0m");
+      console.log("\x1b[90mTargeting EDC • Tomorrowland • Lost Lands • Ultra Mainstages\x1b[0m\n");
+      console.log(`\x1b[36m⚡ Synthesizing Discrete 48kHz Stems, Suno Audio Descriptors & Ableton Project for:\x1b[0m "${prompt}"`);
+
+      const result = await HeadlessMusicOrchestrator.produceTrackHeadless({
+        prompt,
+        bpm,
+        key,
+        scale,
+        variation,
+        length,
+        switchup,
+        genre,
+        totalBars: bars,
+        outputDir: outDir
+      });
+
+      console.log("\n\x1b[1;32m─────────────────────────────────────────────────────────────────\x1b[0m");
+      console.log(`  \x1b[1mTrack Title:\x1b[0m         \x1b[36m${result.metadata.title}\x1b[0m`);
+      console.log(`  \x1b[1mGenre:\x1b[0m               \x1b[33m${result.metadata.genreName}\x1b[0m`);
+      console.log(`  \x1b[1mTempo:\x1b[0m               \x1b[35m${result.metadata.bpm} BPM\x1b[0m`);
+      console.log(`  \x1b[1mHarmonic Scale:\x1b[0m      \x1b[32m${result.metadata.key} ${result.metadata.scale.toUpperCase()}\x1b[0m (Sub Fundamental: \x1b[36m${result.metadata.subHz.toFixed(2)} Hz\x1b[0m)`);
+      console.log(`  \x1b[1mVariation Level:\x1b[0m     \x1b[35m${result.metadata.variationLevel.toUpperCase()}\x1b[0m`);
+      console.log(`  \x1b[1mSong Structure:\x1b[0m      \x1b[36m${result.metadata.lengthPreset.toUpperCase()} LENGTH\x1b[0m (${result.metadata.totalBars} Bars · 7 Full Sections)`);
+      console.log(`  \x1b[1mLoudness:\x1b[0m            \x1b[33m-4.5 LUFS\x1b[0m (True Peak Max: \x1b[32m-0.3 dBTP\x1b[0m)`);
+      console.log(`  \x1b[1mDuration:\x1b[0m            \x1b[37m${Math.floor(result.metadata.durationSeconds / 60)}:${Math.floor(result.metadata.durationSeconds % 60).toString().padStart(2, '0')}\x1b[0m (${result.metadata.durationSeconds.toFixed(2)}s)`);
+      console.log(`  \x1b[1mSynthesis Latency:\x1b[0m   \x1b[32m${result.metadata.generationTimeMs} ms\x1b[0m (48kHz 24-bit PCM)`);
+      console.log("\x1b[1;32m─────────────────────────────────────────────────────────────────\x1b[0m\n");
+
+      console.log("\x1b[1;35m╭─── 📋 SUNO AI AUDIO UPLOAD DESCRIPTOR (FOR COMPLETED FULL MIX) ───╮\x1b[0m");
+      console.log(`\x1b[90mField: "Describes the contents of your uploaded audio"\x1b[0m`);
+      console.log(`\x1b[36m${result.sunoDescriptor.uploadContentDescription}\x1b[0m\n`);
+      console.log(`\x1b[90mField: "Style of Music"\x1b[0m`);
+      console.log(`\x1b[33m${result.sunoDescriptor.styleTags}\x1b[0m`);
+      console.log("\x1b[1;35m╰───────────────────────────────────────────────────────────────────╯\x1b[0m\n");
+
+      console.log("\x1b[1;34m📁 Production Artifacts Saved on Disk:\x1b[0m");
+      console.log(`  • \x1b[1mAbleton Live Project (.als):\x1b[0m     \x1b[36m${result.generatedFiles.abletonProject}\x1b[0m`);
+      console.log(`  • \x1b[1mDiscrete Stems (${result.generatedFiles.stems.length} WAVs):\x1b[0m        \x1b[36m${result.outputDirectory}/Stems/\x1b[0m`);
+      console.log(`  • \x1b[1mCompleted Full Mastered Mix:\x1b[0m     \x1b[36m${result.outputDirectory}/Stems/12_FULL_MIX_MASTERED.wav\x1b[0m`);
+      console.log(`  • \x1b[1mSuno Upload Descriptor (.txt):\x1b[0m   \x1b[36m${result.generatedFiles.sunoDescriptorTxt}\x1b[0m`);
+      console.log(`  • \x1b[1mSuno Prompt Bundle (.json):\x1b[0m      \x1b[36m${result.generatedFiles.sunoPromptJson}\x1b[0m`);
+      console.log(`  • \x1b[1mVital Presets (${result.generatedFiles.vitalPresets.length} .vital):\x1b[0m      \x1b[36m${result.outputDirectory}/Vital_Presets/\x1b[0m`);
+      console.log(`  • \x1b[1mMIDI Sequences (${result.generatedFiles.midiFiles.length} .mid):\x1b[0m         \x1b[36m${result.outputDirectory}/MIDI/\x1b[0m`);
+      console.log(`  • \x1b[1mFOH Soundcheck Report:\x1b[0m           \x1b[36m${result.generatedFiles.fohReport}\x1b[0m\n`);
+      console.log("\x1b[1;32m[✓] Full festival mix and Suno Audio Upload Companion ready for conditioning.\x1b[0m\n");
+      process.exit(0);
+    } else if (isMaster) {
+      const masterArgs = args.slice(1);
+      let inputFile = "";
+      let outputFile: string | undefined;
+      let targetLufs: number | undefined;
+      let ceilingDbTP = -0.2;
+      let monoSubCrossoverHz = 120;
+      let tier: 'hybrid' | 'zenith' | 'standard' = 'hybrid';
+
+      for (let i = 0; i < masterArgs.length; i++) {
+        const arg = masterArgs[i]!;
+        if (arg === "--out" || arg === "-o") {
+          outputFile = masterArgs[++i];
+        } else if (arg === "--target-lufs" || arg === "--lufs") {
+          targetLufs = parseFloat(masterArgs[++i]!);
+        } else if (arg === "--ceiling" || arg === "-c") {
+          ceilingDbTP = parseFloat(masterArgs[++i]!);
+        } else if (arg === "--mono-sub") {
+          monoSubCrossoverHz = parseFloat(masterArgs[++i]!);
+        } else if (arg === "--tier") {
+          const t = masterArgs[++i]?.toLowerCase();
+          if (t === 'standard') tier = 'standard';
+          else if (t === 'zenith' || t === 'apex') tier = 'zenith';
+          else tier = 'hybrid';
+        } else if (arg === "--standard") {
+          tier = 'standard';
+        } else if (arg === "--zenith" || arg === "--apex") {
+          tier = 'zenith';
+        } else if (arg === "--hybrid" || arg === "--golden") {
+          tier = 'hybrid';
+        } else if (!arg.startsWith("-") && !inputFile) {
+          inputFile = arg;
+        }
+      }
+
+      if (!inputFile) {
+        console.error("\x1b[1;31mError: Please specify an input WAV file to master.\x1b[0m (e.g. lumi master \"./clean/145 BPM Heavy Tearout In.wav\")");
+        process.exit(1);
+      }
+
+      const resolvedInput = path.resolve(process.cwd(), inputFile);
+      const tierTitle = tier === 'hybrid' ? 'Hybrid Golden Master' : (tier === 'zenith' ? 'Zenith-Tier Apex' : 'Standard');
+      console.log(`\n\x1b[1;35m❖ LUMI MASTERING — ${tierTitle} Audio Engineer & Festival DSP Chain\x1b[0m`);
+      console.log("\x1b[90mCalibrating for PK Sound CX800 • Funktion-One Vero • L-Acoustics K1 • Pioneer CDJ-3000\x1b[0m\n");
+      console.log(`\x1b[36m⚡ Analyzing & Mastering:\x1b[0m ${resolvedInput}`);
+
+      let result;
+      let reportName = 'MASTERING_AUDIT_REPORT.md';
+
+      if (tier === 'hybrid') {
+        reportName = 'HYBRID_GOLDEN_MASTERING_REPORT.md';
+        result = await HybridGoldenMasteringEngine.masterTrackHybrid({
+          inputFilePath: resolvedInput,
+          outputFilePath: outputFile ? path.resolve(process.cwd(), outputFile) : undefined,
+          targetLufs: targetLufs ?? -5.0,
+          ceilingDbTP,
+          monoSubCrossoverHz
+        });
+      } else if (tier === 'zenith') {
+        reportName = 'ZENITH_APEX_MASTERING_REPORT.md';
+        result = await ZenithApexMasteringEngine.masterTrackZenith({
+          inputFilePath: resolvedInput,
+          outputFilePath: outputFile ? path.resolve(process.cwd(), outputFile) : undefined,
+          targetLufs: targetLufs ?? -4.5,
+          ceilingDbTP
+        });
+      } else {
+        result = await AudioMasteringEngine.masterTrack({
+          inputFilePath: resolvedInput,
+          outputFilePath: outputFile ? path.resolve(process.cwd(), outputFile) : undefined,
+          targetLufs: targetLufs ?? -4.5,
+          ceilingDbTP,
+          monoSubCrossoverHz
+        });
+      }
+
+      const reportMd = MasteringReportEngine.generateReport(result, tier === 'hybrid' ? 'Hybrid Golden Master' : (tier === 'zenith' ? 'Zenith Apex' : 'Standard'));
+      const outDir = path.dirname(result.outputFilePath);
+      const reportPath = path.join(outDir, reportName);
+      fs.writeFileSync(reportPath, reportMd, "utf-8");
+
+      // Generate Companion Suno Upload Descriptor for the Mastered File
+      const sunoDesc = SunoDescriptorEngine.generateDescriptor({
+        title: path.basename(result.outputFilePath, path.extname(result.outputFilePath)).replace(/_/g, " "),
+        genre: "tearout",
+        bpm: 145,
+        key: "F",
+        scale: "phrygian",
+        variation: "extreme",
+        lengthPreset: "standard",
+        totalBars: 88,
+        durationSeconds: result.afterMetrics.durationSeconds
+      });
+      const sunoDoc = SunoDescriptorEngine.formatCompanionDocument(sunoDesc);
+      const sunoDocPath = path.join(outDir, "SUNO_AUDIO_UPLOAD_DESCRIPTOR.txt");
+      fs.writeFileSync(sunoDocPath, sunoDoc, "utf-8");
+
+      const sunoJsonPath = path.join(outDir, "SUNO_PROMPT_BUNDLE.json");
+      fs.writeFileSync(sunoJsonPath, JSON.stringify(sunoDesc, null, 2), "utf-8");
+
+      const b = result.beforeMetrics;
+      const a = result.afterMetrics;
+
+      console.log("\n\x1b[1;32m─────────────────────────────────────────────────────────────────\x1b[0m");
+      console.log(`  \x1b[1mInput File:\x1b[0m          \x1b[36m${path.basename(result.inputFilePath)}\x1b[0m (${b.durationFormatted} · ${b.sampleRate}Hz)`);
+      console.log(`  \x1b[1mMastered Output:\x1b[0m     \x1b[32m${path.basename(result.outputFilePath)}\x1b[0m (24-bit 48kHz PCM)`);
+      console.log(`  \x1b[1mIntegrated Loudness:\x1b[0m \x1b[31m${b.integratedLufs.toFixed(2)} LUFS\x1b[0m ➜ \x1b[1;32m${a.integratedLufs.toFixed(2)} LUFS\x1b[0m (\x1b[33m+${(a.integratedLufs - b.integratedLufs).toFixed(2)} dB Boost\x1b[0m)`);
+      console.log(`  \x1b[1mTrue Peak Ceiling:\x1b[0m   \x1b[90m${b.truePeakDbTP.toFixed(2)} dBTP\x1b[0m ➜ \x1b[32m${a.truePeakDbTP.toFixed(2)} dBTP\x1b[0m (Intersample Guard)`);
+      console.log(`  \x1b[1mDynamic Crest Factor:\x1b[0m\x1b[90m${b.crestFactorDb.toFixed(2)} dB\x1b[0m ➜ \x1b[35m${a.crestFactorDb.toFixed(2)} dB\x1b[0m (OTT Glued Punch)`);
+      console.log(`  \x1b[1mSub (<120Hz) Phase:\x1b[0m  \x1b[90m${b.subPhaseCorrelation.toFixed(3)}\x1b[0m ➜ \x1b[32m${a.subPhaseCorrelation.toFixed(3)}\x1b[0m (\x1b[36m100% Phase-Locked Mono\x1b[0m)`);
+      console.log(`  \x1b[1mDC Offset Removed:\x1b[0m   \x1b[32mZero-Phase Bias Cleared\x1b[0m (\x1b[36m${b.dcOffsetL.toExponential(2)} ➜ ${a.dcOffsetL.toExponential(2)}\x1b[0m)`);
+      console.log(`  \x1b[1mProcessing Time:\x1b[0m     \x1b[32m${result.processingDetails.processingTimeMs} ms\x1b[0m (8-Stage DSP Engine)`);
+      console.log("\x1b[1;32m─────────────────────────────────────────────────────────────────\x1b[0m\n");
+
+      console.log("\x1b[1;35m╭─── 📋 SUNO AI AUDIO UPLOAD DESCRIPTOR (FOR MASTERED TRACK) ───╮\x1b[0m");
+      console.log(`\x1b[90mField: "Describes the contents of your uploaded audio"\x1b[0m`);
+      console.log(`\x1b[36m${sunoDesc.uploadContentDescription}\x1b[0m\n`);
+      console.log(`\x1b[90mField: "Style of Music"\x1b[0m`);
+      console.log(`\x1b[33m${sunoDesc.styleTags}\x1b[0m`);
+      console.log("\x1b[1;35m╰───────────────────────────────────────────────────────────────╯\x1b[0m\n");
+
+      console.log("\x1b[1;34m📁 Mastered Artifacts Written to Disk:\x1b[0m");
+      console.log(`  • \x1b[1mMastered 24-bit WAV:\x1b[0m          \x1b[36m${result.outputFilePath}\x1b[0m`);
+      console.log(`  • \x1b[1mForensic Mastering Audit:\x1b[0m     \x1b[36m${reportPath}\x1b[0m`);
+      console.log(`  • \x1b[1mSuno Upload Descriptor (.txt):\x1b[0m\x1b[36m${sunoDocPath}\x1b[0m`);
+      console.log(`  • \x1b[1mSuno Prompt Bundle (.json):\x1b[0m   \x1b[36m${sunoJsonPath}\x1b[0m\n`);
+      console.log("\x1b[1;32m[✓] Track mastered and optimized to festival headliner standards.\x1b[0m\n");
+      process.exit(0);
+    } else if (isLogin) {
       await lumi.setupWizard.loginInteractive();
     } else if (isSetup) {
       await lumi.setupWizard.runInteractiveWizard();

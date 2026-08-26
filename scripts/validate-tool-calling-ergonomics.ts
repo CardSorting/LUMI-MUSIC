@@ -265,13 +265,13 @@ async function runValidationSuite(): Promise<void> {
 
   // Test ValidatingToolRegistry with rich argument parser
   const viewResult = (await components.toolRegistry.executeTool("view_file", { path: "package.json", startLine: 1, endLine: 5 }, process.cwd())) as { content: string };
-  if (!viewResult || !viewResult.content || !viewResult.content.includes("lumi-joy")) {
+  if (!viewResult || !viewResult.content || (!viewResult.content.includes("lumi-music") && !viewResult.content.includes("lumi-joy"))) {
     throw new Error(`Monolith tool execution failed with prepared arguments: ${JSON.stringify(viewResult)}`);
   }
 
   // Test type coercion in live tool execution: string "1" and "5" coerced to number
   const coercedResult = (await components.toolRegistry.executeTool("view_file", { filePath: "package.json", startLine: "1", endLine: "5" } as any, process.cwd())) as { content: string };
-  if (!coercedResult || !coercedResult.content || !coercedResult.content.includes("lumi-joy")) {
+  if (!coercedResult || !coercedResult.content || (!coercedResult.content.includes("lumi-music") && !coercedResult.content.includes("lumi-joy"))) {
     throw new Error(`Monolith tool execution failed with coerced arguments: ${JSON.stringify(coercedResult)}`);
   }
 

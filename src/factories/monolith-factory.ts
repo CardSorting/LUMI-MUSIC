@@ -679,6 +679,7 @@ import { DaemonToolSuite } from "../tooling/extensions/daemon/daemon-tool-suite.
 import { BroccoliRunbookSubstrate } from "../agents/extensions/runbooks/broccoli-runbook-substrate.js";
 import { RunbookSupervisor } from "../agents/extensions/runbooks/runbook-supervisor.js";
 import { RunbookToolSuite } from "../tooling/extensions/runbooks/runbook-tool-suite.js";
+import { MusicToolSuite } from "../tooling/extensions/music/music-tool-suite.js";
 
 import type { GameStateSnapshot } from "../core/contracts/session.contracts.js";
 
@@ -1285,6 +1286,7 @@ export class MonolithFactory {
     broccoliRunbookSubstrate: BroccoliRunbookSubstrate;
     runbookSupervisor: RunbookSupervisor;
     runbookToolSuite: RunbookToolSuite;
+    musicToolSuite: MusicToolSuite;
     toolRegistry: ValidatingToolRegistry;
     promptComposer: PromptComposer;
     agentEngine: AgentEngine;
@@ -1322,6 +1324,7 @@ export class MonolithFactory {
     const convergenceEngine = new ConvergenceEngineSubstrate();
     const databaseKernel = new BroccoliDatabaseKernel({ workspaceRoot: cwd });
     const databaseToolSuite = new DatabaseToolSuite(databaseKernel);
+    const musicToolSuite = new MusicToolSuite();
     const broccoliSubstrateStore = new BroccoliSubstrateStore(databaseKernel);
     const broccoliTaskDagScheduler = new BroccoliTaskDagScheduler();
     const broccoliCircuitBreaker = new BroccoliCircuitBreaker();
@@ -2378,7 +2381,8 @@ export class MonolithFactory {
       emailToolSuite,
       otlpToolSuite,
       daemonToolSuite,
-      runbookToolSuite
+      runbookToolSuite,
+      musicToolSuite
     );
 
     // Bind supervisor in-process tool calling
@@ -2997,6 +3001,7 @@ export class MonolithFactory {
       broccoliRunbookSubstrate,
       runbookSupervisor,
       runbookToolSuite,
+      musicToolSuite,
       toolRegistry,
       promptComposer,
       agentEngine,

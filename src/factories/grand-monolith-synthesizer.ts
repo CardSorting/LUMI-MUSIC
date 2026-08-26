@@ -409,6 +409,7 @@ export const CURRENT_REQUIRED_COMPONENTS = [
   "monolithSwarmDelegator",
   "multimodalVisionSupervisor",
   "multimodalVisionToolSuite",
+  "musicToolSuite",
   "mutationSubstrate",
   "nousPortalSnapshotManager",
   "nousPortalSupervisor",

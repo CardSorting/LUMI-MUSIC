@@ -88,6 +88,13 @@ private_key*.json
 dist/
 build/
 out/
+output/
+test_output/
+*.wav
+*.mp3
+*.aif
+*.aiff
+*.flac
 bin/
 *.tsbuildinfo
 tsconfig.tsbuildinfo

@@ -34,8 +34,8 @@ async function runForensicAudit(): Promise<void> {
 
   assert.strictEqual(
     CURRENT_REQUIRED_COMPONENTS.length,
-    593,
-    `Expected exactly 593 required components, got ${CURRENT_REQUIRED_COMPONENTS.length}`
+    594,
+    `Expected exactly 594 required components, got ${CURRENT_REQUIRED_COMPONENTS.length}`
   );
 
   const seen = new Set<string>();
