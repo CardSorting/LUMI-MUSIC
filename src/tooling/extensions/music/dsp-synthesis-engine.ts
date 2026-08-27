@@ -69,6 +69,7 @@ export class DspSynthesisEngine {
   synthesizeKickStem(arrangement: ArrangementMatrix, duration: number): AudioBufferData {
     const buffer = this.createBuffer(duration, 2);
     const kickHits: number[] = [];
+    const isHouseOrTechno = arrangement.genre === 'progressive_house' || arrangement.genre === 'electro_house' || arrangement.genre === 'melodic_techno';
 
     for (let bar = 1; bar <= arrangement.totalBars; bar++) {
       const barStartTime = (bar - 1) * this.secondsPerBar;
@@ -76,38 +77,64 @@ export class DspSynthesisEngine {
 
       if (!sec) continue;
 
-      if (sec.id.includes('intro')) {
-        // Filtered low kick on beat 1 every 2 bars
-        if (bar % 2 === 1) kickHits.push(barStartTime);
-      } else if (sec.id.includes('buildup')) {
-        const barInSec = bar - sec.startBar;
-        if (barInSec < 4) {
-          for (let beat = 0; beat < 4; beat++) kickHits.push(barStartTime + beat * this.secondsPerBeat);
-        } else if (barInSec < 6) {
-          for (let eighth = 0; eighth < 8; eighth++) kickHits.push(barStartTime + eighth * (this.secondsPerBeat / 2));
-        } else if (barInSec === 6) {
-          for (let sixteenth = 0; sixteenth < 16; sixteenth++) kickHits.push(barStartTime + sixteenth * (this.secondsPerBeat / 4));
-        } else if (barInSec === 7) {
-          for (let sixteenth = 0; sixteenth < 12; sixteenth++) kickHits.push(barStartTime + sixteenth * (this.secondsPerBeat / 4));
-        }
-      } else if (sec.id.includes('drop')) {
-        const barInSec = bar - sec.startBar;
-        const isSwitchupPhase = barInSec >= 8;
-
-        if (isSwitchupPhase && (sec.kickPattern.includes('switchup') || arrangement.genre === 'midtempo')) {
-          for (let b = 0; b < 4; b++) kickHits.push(barStartTime + b * this.secondsPerBeat);
-        } else {
-          kickHits.push(barStartTime + 0 * this.secondsPerBeat);
-          if (bar % 2 === 0) {
-            kickHits.push(barStartTime + 2.5 * this.secondsPerBeat);
+      if (isHouseOrTechno) {
+        if (sec.id.includes('intro')) {
+          // Intro 4-on-the-floor from bar 9 onwards, or sparse on beat 1 & 3
+          if (bar >= sec.startBar + 8) {
+            for (let b = 0; b < 4; b++) kickHits.push(barStartTime + b * this.secondsPerBeat);
+          } else if (bar % 2 === 1) {
+            kickHits.push(barStartTime);
           }
+        } else if (sec.id.includes('buildup')) {
+          // Buildup 4-on-the-floor drive with 8th-note rush at the end
+          const barInSec = bar - sec.startBar;
+          if (barInSec < 6) {
+            for (let b = 0; b < 4; b++) kickHits.push(barStartTime + b * this.secondsPerBeat);
+          } else if (barInSec === 6) {
+            for (let eighth = 0; eighth < 8; eighth++) kickHits.push(barStartTime + eighth * (this.secondsPerBeat / 2));
+          } else if (barInSec === 7) {
+            for (let sixteenth = 0; sixteenth < 12; sixteenth++) kickHits.push(barStartTime + sixteenth * (this.secondsPerBeat / 4));
+          }
+        } else if (sec.id.includes('drop')) {
+          // Driving Deadmau5 4-on-the-floor punch
+          for (let b = 0; b < 4; b++) kickHits.push(barStartTime + b * this.secondsPerBeat);
+        } else if (sec.id.includes('outro')) {
+          for (let b = 0; b < 4; b++) kickHits.push(barStartTime + b * this.secondsPerBeat);
         }
-      } else if (sec.id.includes('breakdown')) {
-        if (bar === sec.startBar) kickHits.push(barStartTime); // Single sub impact
+      } else {
+        // Standard Dubstep / Bass Half-Time
+        if (sec.id.includes('intro')) {
+          if (bar % 2 === 1) kickHits.push(barStartTime);
+        } else if (sec.id.includes('buildup')) {
+          const barInSec = bar - sec.startBar;
+          if (barInSec < 4) {
+            for (let beat = 0; beat < 4; beat++) kickHits.push(barStartTime + beat * this.secondsPerBeat);
+          } else if (barInSec < 6) {
+            for (let eighth = 0; eighth < 8; eighth++) kickHits.push(barStartTime + eighth * (this.secondsPerBeat / 2));
+          } else if (barInSec === 6) {
+            for (let sixteenth = 0; sixteenth < 16; sixteenth++) kickHits.push(barStartTime + sixteenth * (this.secondsPerBeat / 4));
+          } else if (barInSec === 7) {
+            for (let sixteenth = 0; sixteenth < 12; sixteenth++) kickHits.push(barStartTime + sixteenth * (this.secondsPerBeat / 4));
+          }
+        } else if (sec.id.includes('drop')) {
+          const barInSec = bar - sec.startBar;
+          const isSwitchupPhase = barInSec >= 8;
+
+          if (isSwitchupPhase && (sec.kickPattern.includes('switchup') || arrangement.genre === 'midtempo')) {
+            for (let b = 0; b < 4; b++) kickHits.push(barStartTime + b * this.secondsPerBeat);
+          } else {
+            kickHits.push(barStartTime + 0 * this.secondsPerBeat);
+            if (bar % 2 === 0) {
+              kickHits.push(barStartTime + 2.5 * this.secondsPerBeat);
+            }
+          }
+        } else if (sec.id.includes('breakdown')) {
+          if (bar === sec.startBar) kickHits.push(barStartTime);
+        }
       }
     }
 
-    const kickDuration = 0.35;
+    const kickDuration = isHouseOrTechno ? 0.38 : 0.35;
     const kickSamples = Math.floor(kickDuration * this.sampleRate);
 
     kickHits.forEach(hitTime => {
@@ -119,10 +146,12 @@ export class DspSynthesisEngine {
         if (destIndex >= buffer.numSamples) break;
 
         const t = i / this.sampleRate;
-        const freq = 52 + 240 * Math.exp(-t * 38);
+        const startPitch = isHouseOrTechno ? 180 : 240;
+        const subBase = isHouseOrTechno ? 48 : 52;
+        const freq = subBase + startPitch * Math.exp(-t * 36);
         phase += (2 * Math.PI * freq) / this.sampleRate;
 
-        const amp = Math.exp(-t * 14);
+        const amp = Math.exp(-t * (isHouseOrTechno ? 11 : 14));
         const click = i < 160 ? (Math.random() * 2 - 1) * Math.exp(-i / 30) * 0.75 : 0;
 
         let sample = Math.sin(phase) * amp + click;
@@ -140,6 +169,7 @@ export class DspSynthesisEngine {
     const buffer = this.createBuffer(duration, 2);
     const mainSnares: number[] = [];
     const ghostSnares: number[] = [];
+    const isHouseOrTechno = arrangement.genre === 'progressive_house' || arrangement.genre === 'electro_house' || arrangement.genre === 'melodic_techno';
 
     for (let bar = 1; bar <= arrangement.totalBars; bar++) {
       const barStartTime = (bar - 1) * this.secondsPerBar;
@@ -147,25 +177,47 @@ export class DspSynthesisEngine {
 
       if (!sec) continue;
 
-      if (sec.id.includes('buildup')) {
-        const barInSec = bar - sec.startBar;
-        if (barInSec >= 4 && barInSec < 6) {
-          for (let beat = 0; beat < 4; beat++) mainSnares.push(barStartTime + beat * this.secondsPerBeat);
-        } else if (barInSec === 6) {
-          for (let eighth = 0; eighth < 8; eighth++) mainSnares.push(barStartTime + eighth * (this.secondsPerBeat / 2));
-        } else if (barInSec === 7) {
-          for (let sixteenth = 0; sixteenth < 12; sixteenth++) mainSnares.push(barStartTime + sixteenth * (this.secondsPerBeat / 4));
-        }
-      } else if (sec.id.includes('drop')) {
-        // Half-time primary snare on beat 3 (index 2)
-        mainSnares.push(barStartTime + 2 * this.secondsPerBeat);
+      if (isHouseOrTechno) {
+        if (sec.id.includes('buildup')) {
+          const barInSec = bar - sec.startBar;
+          if (barInSec >= 4 && barInSec < 6) {
+            for (let beat = 0; beat < 4; beat++) mainSnares.push(barStartTime + beat * this.secondsPerBeat);
+          } else if (barInSec === 6) {
+            for (let eighth = 0; eighth < 8; eighth++) mainSnares.push(barStartTime + eighth * (this.secondsPerBeat / 2));
+          } else if (barInSec === 7) {
+            for (let sixteenth = 0; sixteenth < 12; sixteenth++) mainSnares.push(barStartTime + sixteenth * (this.secondsPerBeat / 4));
+          }
+        } else if (sec.id.includes('drop')) {
+          // Classic House / Electro / Techno Backbeat Clap & Snare on Beats 2 and 4
+          mainSnares.push(barStartTime + 1 * this.secondsPerBeat);
+          mainSnares.push(barStartTime + 3 * this.secondsPerBeat);
 
-        // Ghost snares on turnarounds
-        const barInSec = bar - sec.startBar;
-        if ((barInSec + 1) % 4 === 0) {
-          ghostSnares.push(barStartTime + 3.0 * this.secondsPerBeat);
-          ghostSnares.push(barStartTime + 3.5 * this.secondsPerBeat);
-          ghostSnares.push(barStartTime + 3.75 * this.secondsPerBeat);
+          // Subtle turnaround ghost clap on bar 4/8
+          const barInSec = bar - sec.startBar;
+          if ((barInSec + 1) % 4 === 0) {
+            ghostSnares.push(barStartTime + 3.75 * this.secondsPerBeat);
+          }
+        }
+      } else {
+        if (sec.id.includes('buildup')) {
+          const barInSec = bar - sec.startBar;
+          if (barInSec >= 4 && barInSec < 6) {
+            for (let beat = 0; beat < 4; beat++) mainSnares.push(barStartTime + beat * this.secondsPerBeat);
+          } else if (barInSec === 6) {
+            for (let eighth = 0; eighth < 8; eighth++) mainSnares.push(barStartTime + eighth * (this.secondsPerBeat / 2));
+          } else if (barInSec === 7) {
+            for (let sixteenth = 0; sixteenth < 12; sixteenth++) mainSnares.push(barStartTime + sixteenth * (this.secondsPerBeat / 4));
+          }
+        } else if (sec.id.includes('drop')) {
+          // Half-time primary snare on beat 3 (index 2)
+          mainSnares.push(barStartTime + 2 * this.secondsPerBeat);
+
+          const barInSec = bar - sec.startBar;
+          if ((barInSec + 1) % 4 === 0) {
+            ghostSnares.push(barStartTime + 3.0 * this.secondsPerBeat);
+            ghostSnares.push(barStartTime + 3.5 * this.secondsPerBeat);
+            ghostSnares.push(barStartTime + 3.75 * this.secondsPerBeat);
+          }
         }
       }
     }
@@ -342,50 +394,181 @@ export class DspSynthesisEngine {
     const buffer = this.createBuffer(duration, 2);
     const detailedSteps = arrangement.detailedSteps;
     let globalDropBarCounter = 0;
+    const isProgressive = arrangement.genre === 'progressive_house';
+    const isElectro = arrangement.genre === 'electro_house';
+    const isTechno = arrangement.genre === 'melodic_techno';
+    const isBrostep = arrangement.genre === 'brostep';
+    const isUkBass = arrangement.genre === 'uk_bass';
+    const isHybridTrap = arrangement.genre === 'hybrid_trap';
 
     for (let bar = 1; bar <= arrangement.totalBars; bar++) {
       const barStartTime = (bar - 1) * this.secondsPerBar;
       const sec = arrangement.sections.find(s => bar >= s.startBar && bar < s.startBar + s.bars);
 
-      if (sec && sec.id.includes('drop')) {
+      if (sec && (sec.id.includes('drop') || (isProgressive && bar >= 9 && sec.id.includes('intro')))) {
         const steps = detailedSteps[globalDropBarCounter % detailedSteps.length]!;
         globalDropBarCounter++;
 
         for (let s = 0; s < 16; s++) {
           const step = steps[s]!;
-          if (step.type === 1) { // Growl
-            const stepTime = barStartTime + s * (this.secondsPerBar / 16);
-            const stepDuration = (this.secondsPerBar / 16) * step.duration16ths;
-            const numSamples = Math.floor(stepDuration * this.sampleRate);
-            const startSample = Math.floor(stepTime * this.sampleRate);
+          const stepTime = barStartTime + s * (this.secondsPerBar / 16);
+          const stepDuration = (this.secondsPerBar / 16) * (step.duration16ths || 0.85);
+          const numSamples = Math.floor(stepDuration * this.sampleRate);
+          const startSample = Math.floor(stepTime * this.sampleRate);
 
+          if (isProgressive) {
+            // Deadmau5 Rolling 16th-Note Analog Bass
             const freq = this.getFrequencyFromSemitones(step.pitchOffsetSemis, 1);
-            let carrierPhase = 0;
-            let modPhase = 0;
-
+            let phase = 0;
             for (let i = 0; i < numSamples; i++) {
               const destIndex = startSample + i;
               if (destIndex >= buffer.numSamples) break;
-
               const t = i / this.sampleRate;
-              const env = Math.exp(-t * 7);
+              const env = Math.exp(-t * 14);
+              phase += (2 * Math.PI * freq) / this.sampleRate;
+              const saw = (Math.sin(phase) + 0.4 * Math.sin(phase * 2) + 0.2 * Math.sin(phase * 3));
+              let out = Math.tanh(saw * 2.2) * env;
+              buffer.left[destIndex] += out * 0.75;
+              buffer.right[destIndex] += out * 0.75;
+            }
+          } else if (isElectro) {
+            // Deadmau5 Dirty FM Electro Saw Bass
+            if (step.type === 4 || step.type === 2) {
+              const freq = this.getFrequencyFromSemitones(step.pitchOffsetSemis, 1);
+              let phase = 0;
+              let modPhase = 0;
+              for (let i = 0; i < numSamples; i++) {
+                const destIndex = startSample + i;
+                if (destIndex >= buffer.numSamples) break;
+                const t = i / this.sampleRate;
+                const env = Math.exp(-t * 12);
+                modPhase += (2 * Math.PI * freq * 2) / this.sampleRate;
+                const mod = Math.sin(modPhase) * 2.5;
+                phase += (2 * Math.PI * (freq + mod * 40)) / this.sampleRate;
+                let raw = Math.sin(phase) + 0.5 * Math.sin(phase * 3);
+                let out = Math.tanh(raw * 3.2) * env;
+                buffer.left[destIndex] += out * 0.82;
+                buffer.right[destIndex] += out * 0.82;
+              }
+            }
+          } else if (isTechno) {
+            // Deadmau5 Saturated Moog Acid Bass
+            const freq = this.getFrequencyFromSemitones(step.pitchOffsetSemis, 1);
+            let phase = 0;
+            for (let i = 0; i < numSamples; i++) {
+              const destIndex = startSample + i;
+              if (destIndex >= buffer.numSamples) break;
+              const t = i / this.sampleRate;
+              const env = Math.exp(-t * 11);
+              const cut = freq * (1 + 3.0 * Math.exp(-t * 18));
+              phase += (2 * Math.PI * cut) / this.sampleRate;
+              const saw = (phase % (2 * Math.PI) < Math.PI ? 1 : -1) * 0.8 + 0.3 * Math.sin(phase);
+              let out = Math.tanh(saw * 2.8) * env;
+              buffer.left[destIndex] += out * 0.80;
+              buffer.right[destIndex] += out * 0.80;
+            }
+          } else if (isBrostep) {
+            // Skrillex Iconic Formant "Yoi" Talking Bass Growl
+            if (step.type === 1 || step.type === 4) {
+              const freq = this.getFrequencyFromSemitones(step.pitchOffsetSemis, 1);
+              let carrierPhase = 0;
+              let modPhase = 0;
+              for (let i = 0; i < numSamples; i++) {
+                const destIndex = startSample + i;
+                if (destIndex >= buffer.numSamples) break;
+                const t = i / this.sampleRate;
+                const env = Math.exp(-t * 8.5);
 
-              const modIndex = 3.8 * Math.exp(-t * 5.5);
-              modPhase += (2 * Math.PI * freq * 2) / this.sampleRate;
-              const modulator = Math.sin(modPhase) * modIndex;
+                // Formant Vowel Envelope (Yoi morph)
+                const vowelSweep = Math.sin(t * 18.0) * 0.5 + 0.5; // Morph between /o/ (500Hz) and /i/ (2200Hz)
+                const formantFreq = 650 + vowelSweep * 1400;
 
-              carrierPhase += (2 * Math.PI * (freq + modulator * 85)) / this.sampleRate;
-              let raw = Math.sin(carrierPhase) + 0.5 * Math.sin(carrierPhase * 3);
+                // FM Modulator with pitch drop
+                modPhase += (2 * Math.PI * freq * 2.0) / this.sampleRate;
+                const modulator = Math.sin(modPhase) * (4.2 * Math.exp(-t * 6.0));
 
-              const formantSweep = Math.sin(t * 22);
-              raw = raw * (1 + 0.85 * formantSweep);
+                carrierPhase += (2 * Math.PI * (freq + modulator * 110)) / this.sampleRate;
+                let raw = Math.sin(carrierPhase) + 0.6 * Math.sin(carrierPhase * 3) + 0.3 * Math.sin(carrierPhase * 5);
 
-              let satL = Math.tanh(raw * 3.4);
-              let satR = Math.tanh((raw + 0.1 * Math.sin(t * 50)) * 3.4);
+                // Formant filter band resonance
+                const formantPhase = 2 * Math.PI * formantFreq * t;
+                const formantRes = Math.sin(formantPhase) * 0.8;
+                raw = (raw * 0.7 + formantRes * 0.6);
 
-              const velScale = step.velocity / 127;
-              buffer.left[destIndex] += satL * env * velScale * 0.85;
-              buffer.right[destIndex] += satR * env * velScale * 0.85;
+                // Hard tube overdrive + OTT multiband push
+                let satL = Math.tanh(raw * 3.8);
+                let satR = Math.tanh((raw + 0.15 * Math.sin(t * 40)) * 3.8);
+
+                const velScale = step.velocity / 127;
+                buffer.left[destIndex] += satL * env * velScale * 0.90;
+                buffer.right[destIndex] += satR * env * velScale * 0.90;
+              }
+            }
+          } else if (isUkBass) {
+            // Skrillex Modern UK Bass 808 Rumble
+            if (step.type === 4) {
+              const freq = this.getFrequencyFromSemitones(step.pitchOffsetSemis, 1);
+              let phase = 0;
+              for (let i = 0; i < numSamples; i++) {
+                const destIndex = startSample + i;
+                if (destIndex >= buffer.numSamples) break;
+                const t = i / this.sampleRate;
+                const env = Math.exp(-t * 6.0);
+                phase += (2 * Math.PI * freq) / this.sampleRate;
+                const sine = Math.sin(phase) + 0.3 * Math.sin(phase * 2);
+                let out = Math.tanh(sine * 2.0) * env;
+                buffer.left[destIndex] += out * 0.88;
+                buffer.right[destIndex] += out * 0.88;
+              }
+            }
+          } else if (isHybridTrap) {
+            // Skrillex Hybrid Trap 808 Slide
+            if (step.type === 4) {
+              const freq = this.getFrequencyFromSemitones(step.pitchOffsetSemis, 1);
+              let phase = 0;
+              for (let i = 0; i < numSamples; i++) {
+                const destIndex = startSample + i;
+                if (destIndex >= buffer.numSamples) break;
+                const t = i / this.sampleRate;
+                const env = Math.exp(-t * 4.5);
+                const slideFreq = freq * (1 + 0.8 * Math.exp(-t * 12.0));
+                phase += (2 * Math.PI * slideFreq) / this.sampleRate;
+                const out = Math.tanh(Math.sin(phase) * 3.0) * env;
+                buffer.left[destIndex] += out * 0.90;
+                buffer.right[destIndex] += out * 0.90;
+              }
+            }
+          } else {
+            // Standard Growl Synthesis
+            if (step.type === 1) {
+              const freq = this.getFrequencyFromSemitones(step.pitchOffsetSemis, 1);
+              let carrierPhase = 0;
+              let modPhase = 0;
+
+              for (let i = 0; i < numSamples; i++) {
+                const destIndex = startSample + i;
+                if (destIndex >= buffer.numSamples) break;
+
+                const t = i / this.sampleRate;
+                const env = Math.exp(-t * 7);
+
+                const modIndex = 3.8 * Math.exp(-t * 5.5);
+                modPhase += (2 * Math.PI * freq * 2) / this.sampleRate;
+                const modulator = Math.sin(modPhase) * modIndex;
+
+                carrierPhase += (2 * Math.PI * (freq + modulator * 85)) / this.sampleRate;
+                let raw = Math.sin(carrierPhase) + 0.5 * Math.sin(carrierPhase * 3);
+
+                const formantSweep = Math.sin(t * 22);
+                raw = raw * (1 + 0.85 * formantSweep);
+
+                let satL = Math.tanh(raw * 3.4);
+                let satR = Math.tanh((raw + 0.1 * Math.sin(t * 50)) * 3.4);
+
+                const velScale = step.velocity / 127;
+                buffer.left[destIndex] += satL * env * velScale * 0.85;
+                buffer.right[destIndex] += satR * env * velScale * 0.85;
+              }
             }
           }
         }
@@ -552,12 +735,25 @@ export class DspSynthesisEngine {
   synthesizeLeadsChordsStem(arrangement: ArrangementMatrix, duration: number): AudioBufferData {
     const buffer = this.createBuffer(duration, 2);
     const chordProgression = arrangement.chordProgression;
+    const isProgressive = arrangement.genre === 'progressive_house';
+    const isElectro = arrangement.genre === 'electro_house';
+    const isTechno = arrangement.genre === 'melodic_techno';
+    const detailedSteps = arrangement.detailedSteps;
+
+    // Delay buffer for progressive ping-pong tape delay (dotted 8th = 3 16ths)
+    const delaySamples = Math.floor((this.secondsPerBeat * 0.75) * this.sampleRate);
+    const delayBufL = new Float32Array(delaySamples);
+    const delayBufR = new Float32Array(delaySamples);
+    let delayPos = 0;
 
     for (let bar = 1; bar <= arrangement.totalBars; bar++) {
       const barStartTime = (bar - 1) * this.secondsPerBar;
       const sec = arrangement.sections.find(s => bar >= s.startBar && bar < s.startBar + s.bars);
 
-      if (sec && (sec.id.includes('intro') || sec.id.includes('breakdown'))) {
+      if (!sec) continue;
+
+      // 1. Lush Modal Chord Progression (Intro, Breakdown, Buildup)
+      if (sec.id.includes('intro') || sec.id.includes('breakdown') || (isProgressive && sec.id.includes('drop'))) {
         const barSamples = Math.floor(this.secondsPerBar * this.sampleRate);
         const startSample = Math.floor(barStartTime * this.sampleRate);
         const chord = chordProgression[(bar - sec.startBar) % chordProgression.length]!;
@@ -567,27 +763,87 @@ export class DspSynthesisEngine {
           if (destIndex >= buffer.numSamples) break;
 
           const t = i / this.sampleRate;
-          const env = Math.exp(-t * 0.65);
+          const env = isProgressive ? 0.75 : Math.exp(-t * 0.65);
 
           let chordL = 0;
           let chordR = 0;
 
           chord.forEach((semi) => {
             const freq = this.getFrequencyFromSemitones(semi, 2);
-            const detunes = [-0.015, -0.007, 0, 0.007, 0.015];
+            const detunes = [-0.012, -0.005, 0, 0.005, 0.012];
 
             detunes.forEach((detune, vIdx) => {
               const vFreq = freq * (1 + detune);
               const p = 2 * Math.PI * vFreq * t;
-              const saw = (Math.sin(p) + 0.5 * Math.sin(2 * p) + 0.25 * Math.sin(3 * p) + 0.12 * Math.sin(4 * p)) * 0.18;
+              const saw = (Math.sin(p) + 0.5 * Math.sin(2 * p) + 0.25 * Math.sin(3 * p) + 0.12 * Math.sin(4 * p)) * 0.14;
               const pan = (vIdx / 4);
               chordL += saw * (1 - pan);
               chordR += saw * pan;
             });
           });
 
-          buffer.left[destIndex] += chordL * env * 0.38;
-          buffer.right[destIndex] += chordR * env * 0.38;
+          const chordGain = isProgressive && sec.id.includes('drop') ? 0.18 : 0.35;
+          buffer.left[destIndex] += chordL * env * chordGain;
+          buffer.right[destIndex] += chordR * env * chordGain;
+        }
+      }
+
+      // 2. Deadmau5 Signature Melodic Motif / Pluck / Modular Arp / Electro Stabs
+      if (isProgressive || isElectro || isTechno) {
+        const barInTrack = bar / arrangement.totalBars;
+        // Filter envelope slowly opens across the track from 800Hz to 12000Hz (Strobe curve)
+        const filterCutoff = isProgressive ?
+          (sec.id.includes('intro') ? 1200 + 1500 * (bar / 16) :
+           sec.id.includes('buildup') ? 3500 + 4000 * ((bar - sec.startBar) / sec.bars) :
+           sec.id.includes('drop') ? 11000 : 2000) :
+          (isElectro ? 8000 : 6500);
+
+        const steps = detailedSteps[(bar - 1) % detailedSteps.length]!;
+
+        for (let s = 0; s < 16; s++) {
+          const step = steps[s]!;
+          if (step.type > 0 || isProgressive || isTechno) {
+            const stepTime = barStartTime + s * (this.secondsPerBar / 16);
+            const stepDuration = isProgressive ? 0.22 : (isElectro ? 0.18 : 0.15);
+            const numSamples = Math.floor(stepDuration * this.sampleRate);
+            const startSample = Math.floor(stepTime * this.sampleRate);
+            const freq = this.getFrequencyFromSemitones(step.pitchOffsetSemis, isProgressive ? 3 : (isElectro ? 2 : 3));
+
+            let pluckPhase = 0;
+            for (let i = 0; i < numSamples; i++) {
+              const destIndex = startSample + i;
+              if (destIndex >= buffer.numSamples) break;
+
+              const t = i / this.sampleRate;
+              const pluckEnv = Math.exp(-t * (isProgressive ? 14 : (isElectro ? 18 : 20)));
+
+              // Multi-saw oscillator with filter decay
+              const fDecay = freq + (filterCutoff * Math.exp(-t * 22));
+              pluckPhase += (2 * Math.PI * fDecay) / this.sampleRate;
+
+              let raw = Math.sin(pluckPhase) + 0.45 * Math.sin(pluckPhase * 2) + 0.25 * Math.sin(pluckPhase * 3);
+              if (isElectro) {
+                // Organ / Square component
+                raw += (pluckPhase % (2 * Math.PI) < Math.PI ? 0.4 : -0.4);
+              }
+              let outL = Math.tanh(raw * 2.0) * pluckEnv;
+              let outR = Math.tanh((raw + 0.1 * Math.sin(pluckPhase * 1.01)) * 2.0) * pluckEnv;
+
+              const velScale = (step.velocity || 100) / 127;
+              const directL = outL * velScale * 0.70;
+              const directR = outR * velScale * 0.70;
+
+              // Tape Delay Send & Feedback
+              const delayedL = delayBufL[delayPos]!;
+              const delayedR = delayBufR[delayPos]!;
+              delayBufL[delayPos] = directR * 0.35 + delayedL * 0.45;
+              delayBufR[delayPos] = directL * 0.35 + delayedR * 0.45;
+              delayPos = (delayPos + 1) % delaySamples;
+
+              buffer.left[destIndex] += directL + delayedL * 0.4;
+              buffer.right[destIndex] += directR + delayedR * 0.4;
+            }
+          }
         }
       }
     }

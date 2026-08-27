@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LUMI // 145 BPM Heavy Tearout — Procedural Music Video Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700;800&family=Orbitron:wght@500;700;900&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #07090e;
+      --bg-panel: rgba(14, 18, 28, 0.85);
+      --border-panel: rgba(0, 240, 255, 0.25);
+      --accent-cyan: #00f0ff;
+      --accent-lime: #39ff14;
+      --accent-magenta: #ff007f;
+      --accent-crimson: #ff003c;
+      --accent-gold: #ffb700;
+      --text-main: #f0f4f8;
+      --text-dim: #8a9bb0;
+      --glow-cyan: 0 0 15px rgba(0, 240, 255, 0.6);
+      --glow-crimson: 0 0 15px rgba(255, 0, 60, 0.7);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      font-family: 'JetBrains Mono', monospace;
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top HUD Header */
+    header {
+      height: 54px;
+      background: rgba(10, 13, 20, 0.95);
+      border-bottom: 1px solid var(--border-panel);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      z-index: 100;
+      backdrop-filter: blur(10px);
+    }
+
+    .brand-section {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .logo-badge {
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-magenta));
+      color: #000;
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 900;
+      font-size: 13px;
+      padding: 4px 10px;
+      border-radius: 4px;
+      letter-spacing: 1.5px;
+      box-shadow: var(--glow-cyan);
+    }
+
+    .track-title {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: 1px;
+      color: #fff;
+    }
+
+    .golden-master-tag {
+      font-size: 11px;
+      color: var(--accent-cyan);
+      background: rgba(0, 240, 255, 0.1);
+      border: 1px solid rgba(0, 240, 255, 0.3);
+      padding: 2px 8px;
+      border-radius: 3px;
+    }
+
+    .section-badge-center {
+      background: rgba(20, 25, 40, 0.9);
+      border: 1px solid var(--accent-cyan);
+      padding: 5px 18px;
+      border-radius: 6px;
+      text-align: center;
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.2);
+    }
+
+    .section-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent-cyan);
+      letter-spacing: 1px;
+    }
+
+    .section-sub {
+      font-size: 9px;
+      color: var(--text-dim);
+    }
+
+    .telemetry-right {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      font-size: 12px;
+    }
+
+    .tele-item {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+    }
+
+    .tele-label {
+      font-size: 9px;
+      color: var(--text-dim);
+    }
+
+    .tele-val {
+      font-weight: 700;
+      color: var(--accent-cyan);
+    }
+
+    .metronome-dots {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #202636;
+      transition: all 0.05s ease;
+    }
+
+    .dot.active {
+      background: var(--accent-lime);
+      box-shadow: 0 0 10px var(--accent-lime);
+    }
+
+    .dot.active-one {
+      background: var(--accent-cyan);
+      box-shadow: 0 0 12px var(--accent-cyan);
+    }
+
+    /* Main Viewport */
+    main {
+      flex: 1;
+      position: relative;
+      background: #000;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    #visualizerCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Cyberpunk Floating Overlay Deck */
+    .controls-overlay {
+      position: absolute;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--bg-panel);
+      border: 1px solid var(--border-panel);
+      border-radius: 12px;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      backdrop-filter: blur(16px);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+      z-index: 50;
+    }
+
+    .play-btn {
+      background: linear-gradient(135deg, var(--accent-cyan), #0088ff);
+      color: #000;
+      border: none;
+      border-radius: 50%;
+      width: 48px;
+      height: 48px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 900;
+      box-shadow: var(--glow-cyan);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .play-btn:hover {
+      transform: scale(1.08);
+      box-shadow: 0 0 25px rgba(0, 240, 255, 0.9);
+    }
+
+    .scrubber-container {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      width: 380px;
+    }
+
+    .time-readout {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+
+    .seek-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 3px;
+      background: #1b2333;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .seek-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--accent-cyan);
+      box-shadow: var(--glow-cyan);
+      cursor: pointer;
+    }
+
+    .mode-selector {
+      display: flex;
+      gap: 6px;
+      background: rgba(8, 12, 20, 0.8);
+      padding: 4px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .mode-btn {
+      background: transparent;
+      color: var(--text-dim);
+      border: none;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-family: 'JetBrains Mono', monospace;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .mode-btn.active {
+      background: rgba(0, 240, 255, 0.2);
+      color: var(--accent-cyan);
+      border: 1px solid var(--accent-cyan);
+    }
+
+    .action-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 11px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .action-btn:hover {
+      background: rgba(0, 240, 255, 0.2);
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+    }
+
+    /* Video Player Modal */
+    .video-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.92);
+      z-index: 200;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .video-modal.open {
+      display: flex;
+    }
+
+    .video-wrapper {
+      width: 85vw;
+      max-width: 1280px;
+      aspect-ratio: 16/9;
+      background: #000;
+      border: 2px solid var(--accent-cyan);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 0 50px rgba(0, 240, 255, 0.4);
+    }
+
+    video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .close-modal-btn {
+      background: var(--accent-crimson);
+      color: #fff;
+      border: none;
+      padding: 10px 24px;
+      font-size: 13px;
+      font-weight: 700;
+      border-radius: 6px;
+      cursor: pointer;
+      box-shadow: var(--glow-crimson);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top HUD Header -->
+  <header>
+    <div class="brand-section">
+      <div class="logo-badge">LUMI OS</div>
+      <div class="track-title">145 BPM HEAVY TEAROUT</div>
+      <div class="golden-master-tag">HYBRID GOLDEN MASTER</div>
+    </div>
+
+    <div class="section-badge-center" id="sectionBadge">
+      <div class="section-title" id="sectionTitle">SECTION 01: CYBER REACTOR INITIATION</div>
+      <div class="section-sub" id="sectionSub">GRID CALIBRATION // 145 BPM</div>
+    </div>
+
+    <div class="telemetry-right">
+      <div class="tele-item">
+        <span class="tele-label">TEMPO / KEY</span>
+        <span class="tele-val">145.0 BPM • F-MIN</span>
+      </div>
+      <div class="tele-item">
+        <span class="tele-label">PEAK ENERGY</span>
+        <span class="tele-val" id="lufsDisplay">-5.4 LUFS</span>
+      </div>
+      <div class="tele-item">
+        <span class="tele-label">BEAT SYNC</span>
+        <div class="metronome-dots">
+          <div class="dot active-one" id="dot1"></div>
+          <div class="dot" id="dot2"></div>
+          <div class="dot" id="dot3"></div>
+          <div class="dot" id="dot4"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Visualizer Canvas Viewport -->
+  <main>
+    <canvas id="visualizerCanvas"></canvas>
+
+    <!-- Floating Cyber Controls Deck -->
+    <div class="controls-overlay">
+      <button class="play-btn" id="playBtn">▶</button>
+
+      <div class="scrubber-container">
+        <div class="time-readout">
+          <span id="curTime">00:00.00</span>
+          <span id="barTracker">BAR 001 / 113</span>
+          <span id="totTime">03:08.52</span>
+        </div>
+        <input type="range" class="seek-slider" id="seekSlider" min="0" max="188.52" step="0.05" value="0">
+      </div>
+
+      <div class="mode-selector">
+        <button class="mode-btn active" data-mode="mandala">CYBER CORE</button>
+        <button class="mode-btn" data-mode="tunnel">WARP TUNNEL</button>
+        <button class="mode-btn" data-mode="oscilloscope">OSCILLOSCOPE</button>
+      </div>
+
+      <button class="action-btn" id="watchVideoBtn">🎬 16:9 FULL VIDEO</button>
+      <button class="action-btn" id="watchShortsBtn" style="background: rgba(255, 0, 60, 0.2); border-color: var(--accent-crimson); color: #fff;">📱 9:16 SHORTS CUT</button>
+      <button class="action-btn" id="fullscreenBtn">⛶ FULLSCREEN</button>
+    </div>
+  </main>
+
+  <!-- Rendered MP4 Video Modal Player -->
+  <div class="video-modal" id="videoModal">
+    <div class="video-wrapper" id="videoWrapper">
+      <video id="officialVideoPlayer" controls preload="metadata">
+        <source id="videoSource" src="output/145_BPM_Heavy_Tearout_OFFICIAL_MUSIC_VIDEO_1080P.mp4" type="video/mp4">
+        Your browser does not support HTML5 video.
+      </video>
+    </div>
+    <button class="close-modal-btn" id="closeModalBtn">✕ CLOSE VIDEO PLAYER</button>
+  </div>
+
+  <!-- Audio Element -->
+  <audio id="audioElement" preload="auto" src="clean/145_BPM_Heavy_Tearout_In_HYBRID_GOLDEN_MASTERED.wav"></audio>
+
+  <script>
+    const canvas = document.getElementById('visualizerCanvas');
+    const ctx = canvas.getContext('2d');
+    const audio = document.getElementById('audioElement');
+    const playBtn = document.getElementById('playBtn');
+    const seekSlider = document.getElementById('seekSlider');
+    const curTime = document.getElementById('curTime');
+    const barTracker = document.getElementById('barTracker');
+    const sectionTitle = document.getElementById('sectionTitle');
+    const sectionSub = document.getElementById('sectionSub');
+    const sectionBadge = document.getElementById('sectionBadge');
+    const lufsDisplay = document.getElementById('lufsDisplay');
+    const dots = [document.getElementById('dot1'), document.getElementById('dot2'), document.getElementById('dot3'), document.getElementById('dot4')];
+    const modeBtns = document.querySelectorAll('.mode-btn');
+    const watchVideoBtn = document.getElementById('watchVideoBtn');
+    const watchShortsBtn = document.getElementById('watchShortsBtn');
+    const videoModal = document.getElementById('videoModal');
+    const videoWrapper = document.getElementById('videoWrapper');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+    const officialVideoPlayer = document.getElementById('officialVideoPlayer');
+    const videoSource = document.getElementById('videoSource');
+    const fullscreenBtn = document.getElementById('fullscreenBtn');
+
+    let audioCtx, analyser, dataArray, timeData;
+    let isAudioSetup = false;
+    let currentMode = 'mandala';
+    const BPM = 145.0;
+    const BEAT_DUR = 60.0 / BPM;
+    const BAR_DUR = BEAT_DUR * 4.0;
+
+    // Resize Canvas to device pixel ratio
+    function resizeCanvas() {
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = window.innerWidth * dpr;
+      canvas.height = (window.innerHeight - 54) * dpr;
+      ctx.scale(dpr, dpr);
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function setupAudio() {
+      if (isAudioSetup) return;
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 2048;
+      const source = audioCtx.createMediaElementSource(audio);
+      source.connect(analyser);
+      analyser.connect(audioCtx.destination);
+      dataArray = new Uint8Array(analyser.frequencyBinCount);
+      timeData = new Uint8Array(analyser.frequencyBinCount);
+      isAudioSetup = true;
+    }
+
+    // Play/Pause toggle
+    playBtn.addEventListener('click', () => {
+      setupAudio();
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      if (audio.paused) {
+        audio.play();
+        playBtn.innerHTML = '⏸';
+      } else {
+        audio.pause();
+        playBtn.innerHTML = '▶';
+      }
+    });
+
+    seekSlider.addEventListener('input', () => {
+      audio.currentTime = parseFloat(seekSlider.value);
+    });
+
+    modeBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        modeBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentMode = btn.dataset.mode;
+      });
+    });
+
+    watchVideoBtn.addEventListener('click', () => {
+      audio.pause();
+      playBtn.innerHTML = '▶';
+      videoWrapper.style.aspectRatio = '16/9';
+      videoWrapper.style.maxWidth = '1280px';
+      videoSource.src = 'output/145_BPM_Heavy_Tearout_OFFICIAL_MUSIC_VIDEO_1080P.mp4';
+      officialVideoPlayer.load();
+      videoModal.classList.add('open');
+      officialVideoPlayer.currentTime = audio.currentTime;
+      officialVideoPlayer.play();
+    });
+
+    watchShortsBtn.addEventListener('click', () => {
+      audio.pause();
+      playBtn.innerHTML = '▶';
+      videoWrapper.style.aspectRatio = '9/16';
+      videoWrapper.style.maxWidth = '460px';
+      videoSource.src = 'output/145_BPM_Heavy_Tearout_SHORTS_REELS_TIKTOK_9x16.mp4';
+      officialVideoPlayer.load();
+      videoModal.classList.add('open');
+      officialVideoPlayer.currentTime = 0;
+      officialVideoPlayer.play();
+    });
+
+    closeModalBtn.addEventListener('click', () => {
+      officialVideoPlayer.pause();
+      videoModal.classList.remove('open');
+    });
+
+    fullscreenBtn.addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen();
+      } else {
+        document.exitFullscreen();
+      }
+    });
+
+    // 3D Particles
+    const numParticles = 300;
+    const particles = [];
+    for (let i = 0; i < numParticles; i++) {
+      particles.push({
+        x: (Math.random() - 0.5) * 2,
+        y: (Math.random() - 0.5) * 2,
+        z: Math.random() * 0.9 + 0.1,
+        speed: Math.random() * 1.5 + 0.5
+      });
+    }
+
+    // Main Procedural Render Loop
+    function render() {
+      requestAnimationFrame(render);
+      const w = window.innerWidth;
+      const h = window.innerHeight - 54;
+      const cx = w / 2;
+      const cy = h / 2;
+
+      let sub = 0, bass = 0, mid = 0, screech = 0, high = 0;
+      if (isAudioSetup && !audio.paused) {
+        analyser.getByteFrequencyData(dataArray);
+        analyser.getByteTimeDomainData(timeData);
+
+        // Compute band energies
+        for (let i = 2; i < 8; i++) sub += dataArray[i];
+        sub /= (6 * 255);
+        for (let i = 8; i < 20; i++) bass += dataArray[i];
+        bass /= (12 * 255);
+        for (let i = 20; i < 70; i++) mid += dataArray[i];
+        mid /= (50 * 255);
+        for (let i = 70; i < 200; i++) screech += dataArray[i];
+        screech /= (130 * 255);
+        for (let i = 200; i < 512; i++) high += dataArray[i];
+        high /= (312 * 255);
+      }
+
+      const t = audio.currentTime;
+      seekSlider.value = t;
+
+      // Timecode and Bar Telemetry
+      const curM = Math.floor(t / 60);
+      const curS = Math.floor(t % 60);
+      const curMs = Math.floor((t % 1) * 100);
+      curTime.innerText = `${curM.toString().padStart(2, '0')}:${curS.toString().padStart(2, '0')}.${curMs.toString().padStart(2, '0')}`;
+
+      const curBar = Math.floor(t / BAR_DUR) + 1;
+      const curBeat = Math.floor((t % BAR_DUR) / BEAT_DUR) + 1;
+      barTracker.innerText = `BAR ${curBar.toString().padStart(3, '0')} / 113`;
+
+      // Update Metronome Dots
+      dots.forEach((d, idx) => {
+        d.className = 'dot';
+        if (curBeat === (idx + 1)) {
+          d.className = idx === 0 ? 'dot active-one' : 'dot active';
+        }
+      });
+
+      // Section classification
+      let isDrop = false;
+      let secName = "SECTION 01: CYBER REACTOR INITIATION";
+      let secSub = "GRID CALIBRATION // 145 BPM";
+      let secCol = "#00f0ff";
+
+      if (curBar <= 16) {
+        secName = "SECTION 01: CYBER REACTOR INITIATION";
+      } else if (curBar <= 24) {
+        secName = "SECTION 02: KINETIC CHARGE BUILDUP";
+        secSub = "ACCELERATION // 145 BPM";
+        secCol = "#ffd700";
+      } else if (curBar <= 48) {
+        secName = "SECTION 03: HEAVY TEAROUT ASSAULT";
+        secSub = "HALF-TIME SLAM // MAXIMUM IMPACT";
+        secCol = "#ff003c";
+        isDrop = true;
+      } else if (curBar <= 64) {
+        secName = "SECTION 04: MACHINE CHUG RIOT";
+        secSub = "GLITCH SWITCHUP // HARMONIC OVERLOAD";
+        secCol = "#ff007f";
+        isDrop = true;
+      } else if (curBar <= 80) {
+        secName = "SECTION 05: INTERCEPT MATRIX";
+        secSub = "SUPERSAW CHORDS";
+        secCol = "#00f0ff";
+      } else if (curBar <= 88) {
+        secName = "SECTION 06: HYPER-WARP ESCALATION";
+        secSub = "PITCH RISER // 145 BPM";
+        secCol = "#ff6600";
+      } else if (curBar <= 104) {
+        secName = "SECTION 07: ANTIMATTER TEAROUT CLIMAX";
+        secSub = "APEX ENERGY // TEAROUT OBLIVION";
+        secCol = "#39ff14";
+        isDrop = true;
+      } else {
+        secName = "SECTION 08: REACTOR PURGE & OUTRO";
+        secSub = "SUB IMPACT TAIL";
+        secCol = "#8a9bb0";
+      }
+
+      sectionTitle.innerText = secName;
+      sectionTitle.style.color = secCol;
+      sectionSub.innerText = secSub;
+      sectionBadge.style.borderColor = secCol;
+      lufsDisplay.innerText = isDrop ? "-5.4 LUFS" : `${(-14 + sub * 9).toFixed(1)} LUFS`;
+
+      // Clear Canvas
+      ctx.fillStyle = '#05070c';
+      ctx.fillRect(0, 0, w, h);
+
+      // Camera Shake
+      let shakeX = 0, shakeY = 0;
+      if (sub > 0.15) {
+        shakeX = (Math.random() - 0.5) * sub * 25;
+        shakeY = (Math.random() - 0.5) * sub * 25;
+      }
+
+      // 1. Radial Nebula Glow
+      const bgGrad = ctx.createRadialGradient(cx + shakeX, cy + shakeY, 10, cx + shakeX, cy + shakeY, 600 + sub * 400);
+      bgGrad.addColorStop(0, isDrop ? 'rgba(255, 0, 60, 0.28)' : 'rgba(0, 240, 255, 0.22)');
+      bgGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, w, h);
+
+      // 2. 3D Particle Swarm
+      for (let p of particles) {
+        p.z -= 0.012 * p.speed * (1.0 + sub * 2.5);
+        if (p.z <= 0.05) {
+          p.z = 1.0;
+          p.x = (Math.random() - 0.5) * 2;
+          p.y = (Math.random() - 0.5) * 2;
+        }
+        const px = (p.x / p.z) * (w * 0.45) + cx + shakeX;
+        const py = (p.y / p.z) * (h * 0.45) + cy + shakeY;
+        const pSize = Math.max(1, (1.0 / p.z) * (1.5 + high * 4.0));
+        ctx.fillStyle = isDrop ? `rgba(255, ${Math.floor(200 - p.z*150)}, 50, ${1 - p.z*0.8})` : `rgba(0, 240, 255, ${1 - p.z*0.8})`;
+        ctx.beginPath();
+        ctx.arc(px, py, pSize, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 3. Concentric 3D Hexagon Tunnel
+      const numRings = 9;
+      for (let r = 0; r < numRings; r++) {
+        const z = (r + ((t * 3.0) % 1.0)) / numRings;
+        const rRad = 50 + Math.pow(z, 2.2) * 650 * (1.0 + sub * 0.4);
+        const rotAng = t * 0.8 * (r % 2 === 0 ? 1 : -1);
+        ctx.strokeStyle = isDrop ? `rgba(255, 0, ${Math.floor(255 * z)}, ${1.0 - z * 0.6})` : `rgba(0, 240, 255, ${1.0 - z * 0.6})`;
+        ctx.lineWidth = z < 0.6 ? 2 : 1;
+        ctx.beginPath();
+        for (let v = 0; v < 8; v++) {
+          const ang = rotAng + v * (Math.PI / 4);
+          const vx = cx + shakeX + Math.cos(ang) * rRad;
+          const vy = cy + shakeY + Math.sin(ang) * rRad;
+          if (v === 0) ctx.moveTo(vx, vy);
+          else ctx.lineTo(vx, vy);
+        }
+        ctx.closePath();
+        ctx.stroke();
+      }
+
+      // 4. Procedural Cyber Mandala Core
+      const coreR = 120 + sub * 120;
+      ctx.save();
+      ctx.translate(cx + shakeX, cy + shakeY);
+
+      // Polar Frequency Spikes (64 spikes)
+      if (dataArray) {
+        ctx.strokeStyle = isDrop ? '#ff003c' : '#00f0ff';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (let m = 0; m < 64; m++) {
+          const ang = (m / 64) * Math.PI * 2 + t * 0.5;
+          const val = dataArray[m * 4] / 255.0;
+          const spikeH = coreR + val * 160;
+          const mx = Math.cos(ang) * spikeH;
+          const my = Math.sin(ang) * spikeH;
+          if (m === 0) ctx.moveTo(mx, my);
+          else ctx.lineTo(mx, my);
+
+          if (m % 2 === 0) {
+            ctx.moveTo(Math.cos(ang) * (coreR * 0.7), Math.sin(ang) * (coreR * 0.7));
+            ctx.lineTo(mx, my);
+          }
+        }
+        ctx.closePath();
+        ctx.stroke();
+      }
+
+      // Inner Core Glow
+      ctx.fillStyle = isDrop ? '#ff003c' : '#00f0ff';
+      ctx.beginPath();
+      ctx.arc(0, 0, coreR * 0.35, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(0, 0, coreR * 0.15, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+
+      // 5. Laser Oscilloscope Waveform Trace
+      if (timeData) {
+        ctx.strokeStyle = isDrop ? '#ff003c' : '#00f0ff';
+        ctx.lineWidth = 3;
+        ctx.shadowColor = isDrop ? '#ff003c' : '#00f0ff';
+        ctx.shadowBlur = 15;
+        ctx.beginPath();
+        const oscY = h - 140;
+        const sliceW = w / 512;
+        for (let i = 0; i < 512; i++) {
+          const v = timeData[i] / 128.0 - 1.0;
+          const y = oscY + v * 90;
+          const x = i * sliceW;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+      }
+    }
+
+    render();
+  </script>
+</body>
+</html>

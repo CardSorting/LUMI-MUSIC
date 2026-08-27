@@ -150,6 +150,84 @@ export const GENRE_PRESETS: Readonly<Record<EDMGenre, GenrePreset>> = {
     snareFundamental: 210,
     tags: ['Festival Trap', '150 BPM', 'Heavy 808', 'Brass Stabs', 'Laser Screech', 'High-Hats Roll'],
     description: 'Hard-hitting festival trap with roaring 808 sub slides, brass stabs, aggressive laser screeches, and rolling triplet hi-hats.'
+  },
+  progressive_house: {
+    id: 'progressive_house',
+    name: 'Deadmau5 Progressive House / Melodic Odyssey',
+    defaultBpm: 128,
+    defaultKey: 'F',
+    defaultScale: 'minor',
+    drumStyle: 'four-on-the-floor-progressive',
+    bassStyle: 'rolling-16th-analog-sub',
+    subAlignment: 'sidechained-pumping-sine',
+    snareFundamental: 200,
+    tags: ['Deadmau5', '128 BPM', 'Progressive House', 'Analog Plucks', 'Filter Sweeps', 'Lush Chords', 'Rolling Bass', 'Strobe Vibe'],
+    description: 'Euphoric 128 BPM progressive house with evolving analog pluck melodies, opening filter envelopes, lush minor-ninth chord progressions, and pumping 4-on-the-floor groove.'
+  },
+  electro_house: {
+    id: 'electro_house',
+    name: 'Deadmau5 Electro House / Chord Stabs',
+    defaultBpm: 128,
+    defaultKey: 'C',
+    defaultScale: 'minor',
+    drumStyle: 'four-on-the-floor-electro',
+    bassStyle: 'distorted-fm-electro-saw',
+    subAlignment: 'sidechained-tight-sine',
+    snareFundamental: 205,
+    tags: ['Deadmau5', '128 BPM', 'Electro House', 'Chord Stabs', 'FM Electro Bass', 'Ghosts Vibe', 'Syncopated Groove'],
+    description: 'High-voltage 128 BPM electro house with syncopated organ/saw chord stabs, dirty buzzing FM electro bass, crisp house claps on beats 2 & 4, and driving club energy.'
+  },
+  melodic_techno: {
+    id: 'melodic_techno',
+    name: 'Deadmau5 Dark Modular Techno / Synth Odyssey',
+    defaultBpm: 126,
+    defaultKey: 'G#',
+    defaultScale: 'minor',
+    drumStyle: 'four-on-the-floor-techno',
+    bassStyle: 'moog-ladder-acid-sub',
+    subAlignment: 'continuous-sub-rumble',
+    snareFundamental: 195,
+    tags: ['Deadmau5', '126 BPM', 'Melodic Techno', 'Modular Arps', 'Resonant Filter Sweep', 'Avaritia Vibe', 'Moog Acid Bass'],
+    description: 'Dark, atmospheric 126 BPM melodic techno with hypnotic polyrhythmic modular synth arpeggios, Moog-style resonant filter sweeps, deep sub rumble, and cinematic breakdowns.'
+  },
+  brostep: {
+    id: 'brostep',
+    name: 'Skrillex Classic Brostep / Talking Yoi Growl',
+    defaultBpm: 140,
+    defaultKey: 'F#',
+    defaultScale: 'minor',
+    drumStyle: 'half-time-dubstep-punch',
+    bassStyle: 'formant-yoi-growl-screech',
+    subAlignment: 'sidechained-clean-sine',
+    snareFundamental: 200,
+    tags: ['Skrillex', '140 BPM', 'Brostep', 'Talking Yoi Growl', 'FM Screech', 'Vocal Chops', 'Scary Monsters Vibe', 'Half-Time'],
+    description: 'Iconic 140 BPM Skrillex brostep featuring screaming formant "Yoi-Yoi" talking bass growls, razor FM screeches, pitch-bent vocal chops, explosive 200Hz snares, and high-octane drop switchups.'
+  },
+  uk_bass: {
+    id: 'uk_bass',
+    name: 'Skrillex Modern UK Bass / Garage Rumble',
+    defaultBpm: 140,
+    defaultKey: 'G',
+    defaultScale: 'minor',
+    drumStyle: 'uk-garage-2step-syncopated',
+    bassStyle: 'chest-thump-808-rumble',
+    subAlignment: 'saturated-continuous-rumble',
+    snareFundamental: 215,
+    tags: ['Skrillex', '140 BPM', 'UK Bass', 'Garage 2-Step', 'Rumble Sub', 'Flowdan Vibe', 'Metallic Percussion', 'Dark Minimal'],
+    description: 'Dark, syncopated 140 BPM UK garage bass with rolling 2-step percussion, deep chest-thumping sub-bass rumble, metallic rim clicks, and hypnotic chopped vocal chants.'
+  },
+  hybrid_trap: {
+    id: 'hybrid_trap',
+    name: 'Skrillex Hybrid Trap / Jack Ü Banger',
+    defaultBpm: 150,
+    defaultKey: 'C#',
+    defaultScale: 'minor',
+    drumStyle: 'trap-half-time-808',
+    bassStyle: 'laser-stab-gliding-808',
+    subAlignment: 'saturated-808-slide',
+    snareFundamental: 210,
+    tags: ['Skrillex', '150 BPM', 'Jack U', 'Hybrid Trap', 'Brass Stabs', 'Laser Leads', 'Purple Lamborghini Vibe', '808 Glide'],
+    description: 'Massive 150 BPM hybrid festival trap banger with pitch-bent brass stabs, screaming laser arpeggios, sliding 808 sub-bass, rapid-fire hi-hat rolls, and riotous drop energy.'
   }
 };
 

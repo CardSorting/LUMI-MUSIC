@@ -23,14 +23,28 @@ import { MidiSequenceEngine } from "./midi-sequence-engine.js";
 import { AbletonAlsEngine } from "./ableton-als-engine.js";
 import { FohReportEngine } from "./foh-report-engine.js";
 import { SunoDescriptorEngine } from "./suno-descriptor-engine.js";
+import { HybridGoldenMasteringEngine } from "./hybrid-golden-mastering-engine.js";
+import { MasteringReportEngine } from "./mastering-report-engine.js";
 
 export class HeadlessMusicOrchestrator {
   static parsePrompt(prompt: string = '', overrides: Partial<TrackProductionConfig> = {}): Required<TrackProductionConfig> {
     const text = prompt.toLowerCase();
 
     // 1. Detect Genre
-    let detectedGenre: EDMGenre = 'tearout';
-    if (text.includes('riddim') || text.includes('trench') || text.includes('subfiltronik')) {
+    let detectedGenre: EDMGenre = 'brostep';
+    if (text.includes('brostep') || text.includes('scary monsters') || text.includes('yoi') || text.includes('skrillex brostep') || text.includes('first of the year') || text.includes('bangarang')) {
+      detectedGenre = 'brostep';
+    } else if (text.includes('uk bass') || text.includes('garage') || text.includes('rumble') || text.includes('flowdan') || text.includes('2-step') || text.includes('butterflies')) {
+      detectedGenre = 'uk_bass';
+    } else if (text.includes('hybrid trap') || text.includes('jack u') || text.includes('purple lamborghini') || text.includes('where are u now')) {
+      detectedGenre = 'hybrid_trap';
+    } else if (text.includes('progressive') || text.includes('strobe') || text.includes('faxing berlin') || text.includes('veldt') || text.includes('deadmau5 progressive')) {
+      detectedGenre = 'progressive_house';
+    } else if (text.includes('electro') || text.includes('ghosts') || text.includes('moar ghosts') || text.includes('fml') || text.includes('chord stab')) {
+      detectedGenre = 'electro_house';
+    } else if (text.includes('techno') || text.includes('avaritia') || text.includes('modular') || text.includes('monophobia') || text.includes('lightwave')) {
+      detectedGenre = 'melodic_techno';
+    } else if (text.includes('riddim') || text.includes('trench') || text.includes('subfiltronik')) {
       detectedGenre = 'riddim';
     } else if (text.includes('melodic') || text.includes('color bass') || text.includes('future bass') || text.includes('illenium') || text.includes('chime')) {
       detectedGenre = 'melodic_dubstep';
@@ -42,6 +56,10 @@ export class HeadlessMusicOrchestrator {
       detectedGenre = 'festival_trap';
     } else if (text.includes('tearout') || text.includes('deathstep') || text.includes('marauda') || text.includes('svdden death') || text.includes('excision')) {
       detectedGenre = 'tearout';
+    } else if (text.includes('deadmau5')) {
+      detectedGenre = 'progressive_house';
+    } else if (text.includes('skrillex')) {
+      detectedGenre = 'brostep';
     }
 
     const genre = (overrides.genre ?? detectedGenre);
@@ -197,11 +215,28 @@ export class HeadlessMusicOrchestrator {
 
     // Master Mix WAV
     let masterPath = '';
+    let masterReportPath = '';
     if (rawStems['master_mix']) {
       const masterWav = dsp.encodeWav(rawStems['master_mix'], 24);
       masterPath = path.join(stemsDir, '12_FULL_MIX_MASTERED.wav');
       fs.writeFileSync(masterPath, masterWav);
       writtenStems.push(masterPath);
+
+      // Apply Hybrid Golden Master DSP processing
+      try {
+        const targetLufs = config.genre === 'progressive_house' ? -6.0 : (config.genre === 'electro_house' ? -5.5 : -5.0);
+        const masterResult = await HybridGoldenMasteringEngine.masterTrackHybrid({
+          inputFilePath: masterPath,
+          outputFilePath: masterPath,
+          targetLufs,
+          ceilingDbTP: -0.2
+        });
+        const masterReportMd = MasteringReportEngine.generateReport(masterResult, 'Hybrid Golden Master');
+        masterReportPath = path.join(outDir, 'HYBRID_GOLDEN_MASTERING_REPORT.md');
+        fs.writeFileSync(masterReportPath, masterReportMd, 'utf-8');
+      } catch (err) {
+        // Fallback: master mix already written
+      }
     }
 
     // 3. Generate Vital Presets (8 distinct presets)
@@ -292,6 +327,7 @@ export class HeadlessMusicOrchestrator {
         vitalPresets: writtenVital,
         midiFiles: writtenMidi,
         fohReport: reportPath,
+        masteringReport: masterReportPath,
         sunoDescriptorTxt: sunoDocPath,
         sunoPromptJson: sunoJsonPath
       }

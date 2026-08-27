@@ -145,50 +145,101 @@ export class MidiSequenceEngine {
     const detailedSteps = arrangement.detailedSteps;
     let dropBarIdx = 0;
 
+    const isHouseOrTechno = arrangement.genre === 'progressive_house' || arrangement.genre === 'electro_house' || arrangement.genre === 'melodic_techno';
+
     for (let bar = 1; bar <= arrangement.totalBars; bar++) {
       const barTick = (bar - 1) * this.ticksPerBar;
       const sec = arrangement.sections.find(s => bar >= s.startBar && bar < s.startBar + s.bars);
 
       if (!sec) continue;
 
-      if (sec.id.includes('buildup')) {
-        const barInSec = bar - sec.startBar;
-        if (barInSec < 4) {
-          for (let b = 0; b < 4; b++) kickNotes.push({ tick: barTick + b * this.ticksPerBeat, pitch: 36, velocity: 100, duration: 120 });
-        } else {
-          for (let s = 0; s < 16; s++) snareNotes.push({ tick: barTick + s * this.ticksPer16th, pitch: 38, velocity: 80 + (s * 3), duration: 60 });
+      if (isHouseOrTechno) {
+        if (sec.id.includes('intro')) {
+          if (bar >= sec.startBar + 8) {
+            for (let b = 0; b < 4; b++) kickNotes.push({ tick: barTick + b * this.ticksPerBeat, pitch: 36, velocity: 110, duration: 120 });
+          }
+        } else if (sec.id.includes('buildup')) {
+          for (let b = 0; b < 4; b++) kickNotes.push({ tick: barTick + b * this.ticksPerBeat, pitch: 36, velocity: 115, duration: 120 });
+          const barInSec = bar - sec.startBar;
+          if (barInSec >= 6) {
+            for (let s = 0; s < 16; s++) snareNotes.push({ tick: barTick + s * this.ticksPer16th, pitch: 38, velocity: 80 + (s * 3), duration: 60 });
+          }
+        } else if (sec.id.includes('drop')) {
+          // 4-on-the-floor kick
+          for (let b = 0; b < 4; b++) kickNotes.push({ tick: barTick + b * this.ticksPerBeat, pitch: 36, velocity: 124, duration: 140 });
+          // Beats 2 & 4 Snare / Clap
+          snareNotes.push({ tick: barTick + 1 * this.ticksPerBeat, pitch: 38, velocity: 125, duration: 180 });
+          snareNotes.push({ tick: barTick + 3 * this.ticksPerBeat, pitch: 38, velocity: 125, duration: 180 });
+
+          // Sub bass foundation
+          for (let b = 0; b < 4; b++) {
+            subNotes.push({ tick: barTick + b * this.ticksPerBeat + this.ticksPer16th, pitch: rootPitch - 12, velocity: 110, duration: this.ticksPer16th * 3 });
+          }
         }
-      } else if (sec.id.includes('drop')) {
-        const steps = detailedSteps[dropBarIdx % detailedSteps.length]!;
-        dropBarIdx++;
 
-        kickNotes.push({ tick: barTick + 0, pitch: 36, velocity: 120, duration: 180 });
-        snareNotes.push({ tick: barTick + 2 * this.ticksPerBeat, pitch: 38, velocity: 127, duration: 240 });
-
-        subNotes.push({ tick: barTick + 0, pitch: rootPitch - 12, velocity: 110, duration: this.ticksPerBar - 60 });
-
+        // Melodic Pluck / Stabs / Arps throughout
+        const steps = detailedSteps[(bar - 1) % detailedSteps.length]!;
         for (let s = 0; s < 16; s++) {
           const step = steps[s]!;
           const stepTick = barTick + s * this.ticksPer16th;
-          const durationTicks = Math.round(step.duration16ths * this.ticksPer16th);
+          const durationTicks = Math.round((step.duration16ths || 0.85) * this.ticksPer16th);
 
-          if (step.type === 1) { // Growl
-            growlNotes.push({ tick: stepTick, pitch: rootPitch + step.pitchOffsetSemis, velocity: step.velocity, duration: durationTicks });
-          } else if (step.type === 2 || step.type === 3) { // Screech / High Screech
-            const octaveOffset = step.type === 3 ? 24 : 12;
-            screechNotes.push({ tick: stepTick, pitch: rootPitch + octaveOffset + step.pitchOffsetSemis, velocity: step.velocity, duration: durationTicks });
-          } else if (step.type === 4) { // Machine Chug
-            machineChugNotes.push({ tick: stepTick, pitch: rootPitch + step.pitchOffsetSemis, velocity: step.velocity, duration: durationTicks });
-          } else if (step.type === 5) { // Glitch Stutter
-            glitchNotes.push({ tick: stepTick, pitch: rootPitch + 12 + step.pitchOffsetSemis, velocity: step.velocity, duration: durationTicks });
+          if (step.type > 0 || arrangement.genre === 'progressive_house' || arrangement.genre === 'melodic_techno') {
+            const octaveOffset = arrangement.genre === 'progressive_house' ? 24 : 12;
+            screechNotes.push({ tick: stepTick, pitch: rootPitch + octaveOffset + step.pitchOffsetSemis, velocity: step.velocity || 100, duration: durationTicks });
+            growlNotes.push({ tick: stepTick, pitch: rootPitch + step.pitchOffsetSemis, velocity: 95, duration: durationTicks });
           }
         }
-      } else if (sec.id.includes('intro') || sec.id.includes('breakdown')) {
-        const chordIdx = bar - sec.startBar;
-        const chord = arrangement.chordProgression[chordIdx % arrangement.chordProgression.length]!;
-        chord.forEach(semi => {
-          chordNotes.push({ tick: barTick + 0, pitch: rootPitch + 12 + semi, velocity: 90, duration: this.ticksPerBar });
-        });
+
+        // Chords during breakdown & intro
+        if (sec.id.includes('intro') || sec.id.includes('breakdown')) {
+          const chordIdx = bar - sec.startBar;
+          const chord = arrangement.chordProgression[chordIdx % arrangement.chordProgression.length]!;
+          chord.forEach(semi => {
+            chordNotes.push({ tick: barTick + 0, pitch: rootPitch + 12 + semi, velocity: 90, duration: this.ticksPerBar });
+          });
+        }
+      } else {
+        // Standard Dubstep / Trap
+        if (sec.id.includes('buildup')) {
+          const barInSec = bar - sec.startBar;
+          if (barInSec < 4) {
+            for (let b = 0; b < 4; b++) kickNotes.push({ tick: barTick + b * this.ticksPerBeat, pitch: 36, velocity: 100, duration: 120 });
+          } else {
+            for (let s = 0; s < 16; s++) snareNotes.push({ tick: barTick + s * this.ticksPer16th, pitch: 38, velocity: 80 + (s * 3), duration: 60 });
+          }
+        } else if (sec.id.includes('drop')) {
+          const steps = detailedSteps[dropBarIdx % detailedSteps.length]!;
+          dropBarIdx++;
+
+          kickNotes.push({ tick: barTick + 0, pitch: 36, velocity: 120, duration: 180 });
+          snareNotes.push({ tick: barTick + 2 * this.ticksPerBeat, pitch: 38, velocity: 127, duration: 240 });
+
+          subNotes.push({ tick: barTick + 0, pitch: rootPitch - 12, velocity: 110, duration: this.ticksPerBar - 60 });
+
+          for (let s = 0; s < 16; s++) {
+            const step = steps[s]!;
+            const stepTick = barTick + s * this.ticksPer16th;
+            const durationTicks = Math.round(step.duration16ths * this.ticksPer16th);
+
+            if (step.type === 1) {
+              growlNotes.push({ tick: stepTick, pitch: rootPitch + step.pitchOffsetSemis, velocity: step.velocity, duration: durationTicks });
+            } else if (step.type === 2 || step.type === 3) {
+              const octaveOffset = step.type === 3 ? 24 : 12;
+              screechNotes.push({ tick: stepTick, pitch: rootPitch + octaveOffset + step.pitchOffsetSemis, velocity: step.velocity, duration: durationTicks });
+            } else if (step.type === 4) {
+              machineChugNotes.push({ tick: stepTick, pitch: rootPitch + step.pitchOffsetSemis, velocity: step.velocity, duration: durationTicks });
+            } else if (step.type === 5) {
+              glitchNotes.push({ tick: stepTick, pitch: rootPitch + 12 + step.pitchOffsetSemis, velocity: step.velocity, duration: durationTicks });
+            }
+          }
+        } else if (sec.id.includes('intro') || sec.id.includes('breakdown')) {
+          const chordIdx = bar - sec.startBar;
+          const chord = arrangement.chordProgression[chordIdx % arrangement.chordProgression.length]!;
+          chord.forEach(semi => {
+            chordNotes.push({ tick: barTick + 0, pitch: rootPitch + 12 + semi, velocity: 90, duration: this.ticksPerBar });
+          });
+        }
       }
     }
 

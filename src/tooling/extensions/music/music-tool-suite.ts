@@ -154,8 +154,8 @@ export class MusicToolSuite {
           },
           genre: {
             type: "string",
-            description: "EDM / Dubstep subgenre archetype.",
-            enum: ['tearout', 'riddim', 'melodic_dubstep', 'neurofunk_dnb', 'midtempo', 'festival_trap']
+            description: "EDM / Electronic subgenre archetype.",
+            enum: ['tearout', 'riddim', 'melodic_dubstep', 'neurofunk_dnb', 'midtempo', 'festival_trap', 'progressive_house', 'electro_house', 'melodic_techno', 'brostep', 'uk_bass', 'hybrid_trap']
           },
           totalBars: {
             type: "number",
@@ -187,20 +187,19 @@ export class MusicToolSuite {
       },
       {
         name: "music_forge_vital_patch",
-        description: "Synthesizes a native Vital synthesizer preset (.vital JSON) with FM routing, wavetables, distortion, and OTT multiband compression.",
+        description: "Synthesizes and exports native .vital wavetable synthesizer patch JSON presets with FM modulators, OTT multiband compression, and macro mappings.",
         category: "execution",
-        tags: ["music", "vital", "synth", "sound-design"],
+        tags: ["music", "vital", "synth", "preset"],
         isMutating: true,
         parameters: {
           presetName: {
             type: "string",
-            description: "Name of the preset (e.g. 'LUMI_TEAROUT_SCREECH').",
-            required: true
+            description: "Name of the patch."
           },
           presetType: {
             type: "string",
             description: "Synthesis architecture type.",
-            enum: ['screech', 'growl', 'supersaw', 'sub', 'machine_chug', 'neuro_reese', 'sub_808_glide', 'glitch_laser'],
+            enum: ['screech', 'growl', 'supersaw', 'sub', 'machine_chug', 'neuro_reese', 'sub_808_glide', 'glitch_laser', 'deadmau5_pluck', 'deadmau5_chord_stab', 'deadmau5_modular_arp', 'deadmau5_electro_bass', 'skrillex_yoi_growl', 'skrillex_laser_screech', 'skrillex_rumble_sub', 'skrillex_metallic_snare'],
             required: true
           },
           outputPath: {

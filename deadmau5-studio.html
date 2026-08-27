@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LUMI MUSIC — Deadmau5 Studio & Audio Visualizer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&family=Outfit:wght@400;600;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #07090e;
+      --bg-card: rgba(18, 24, 38, 0.75);
+      --bg-card-hover: rgba(28, 38, 58, 0.85);
+      --border-color: rgba(255, 255, 255, 0.08);
+      --cyan: #00f0ff;
+      --cyan-glow: rgba(0, 240, 255, 0.35);
+      --magenta: #ff007f;
+      --magenta-glow: rgba(255, 0, 127, 0.35);
+      --neon-green: #00ff88;
+      --neon-green-glow: rgba(0, 255, 136, 0.35);
+      --purple: #9d00ff;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      background-image: 
+        radial-gradient(circle at 15% 15%, rgba(0, 240, 255, 0.07) 0%, transparent 40%),
+        radial-gradient(circle at 85% 85%, rgba(255, 0, 127, 0.07) 0%, transparent 40%),
+        radial-gradient(circle at 50% 50%, rgba(157, 0, 255, 0.04) 0%, transparent 60%);
+      color: var(--text-main);
+      font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    header {
+      padding: 24px 36px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-color);
+      background: rgba(7, 9, 14, 0.8);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      background: linear-gradient(135deg, var(--cyan), var(--purple));
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      box-shadow: 0 0 20px var(--cyan-glow);
+    }
+
+    .brand-title {
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      background: linear-gradient(90deg, #ffffff, var(--cyan));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-badge {
+      background: rgba(0, 240, 255, 0.12);
+      border: 1px solid var(--cyan);
+      color: var(--cyan);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 20px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .container {
+      max-width: 1400px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 32px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+      flex: 1;
+    }
+
+    /* Track Selection Grid */
+    .track-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 20px;
+    }
+
+    .track-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 24px;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      position: relative;
+      overflow: hidden;
+      backdrop-filter: blur(16px);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .track-card:hover {
+      background: var(--bg-card-hover);
+      border-color: rgba(255, 255, 255, 0.2);
+      transform: translateY(-3px);
+    }
+
+    .track-card.active {
+      border-color: var(--cyan);
+      box-shadow: 0 0 25px var(--cyan-glow), inset 0 0 15px rgba(0, 240, 255, 0.1);
+    }
+
+    .track-card.active::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 4px;
+      height: 100%;
+      background: var(--cyan);
+      box-shadow: 0 0 12px var(--cyan);
+    }
+
+    .track-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    .track-number {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--text-muted);
+      letter-spacing: 1px;
+    }
+
+    .track-genre-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+      text-transform: uppercase;
+    }
+
+    .genre-prog {
+      background: rgba(0, 240, 255, 0.15);
+      border: 1px solid var(--cyan);
+      color: var(--cyan);
+    }
+
+    .genre-electro {
+      background: rgba(255, 0, 127, 0.15);
+      border: 1px solid var(--magenta);
+      color: var(--magenta);
+    }
+
+    .genre-techno {
+      background: rgba(0, 255, 136, 0.15);
+      border: 1px solid var(--neon-green);
+      color: var(--neon-green);
+    }
+
+    .track-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .track-inspiration {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .track-metrics {
+      display: flex;
+      gap: 12px;
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-color);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .track-metric-item {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .track-metric-val {
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    /* Main Player & Visualizer Section */
+    .studio-stage {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      padding: 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+      backdrop-filter: blur(20px);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+    }
+
+    .visualizer-container {
+      position: relative;
+      width: 100%;
+      height: 240px;
+      background: rgba(7, 9, 14, 0.85);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .visualizer-overlay {
+      position: absolute;
+      top: 16px;
+      left: 20px;
+      display: flex;
+      gap: 10px;
+      z-index: 10;
+    }
+
+    .viz-mode-btn {
+      background: rgba(18, 24, 38, 0.8);
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .viz-mode-btn.active, .viz-mode-btn:hover {
+      background: rgba(0, 240, 255, 0.2);
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    /* Transport Controls */
+    .transport-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .timeline-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .timeline-slider {
+      flex: 1;
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 3px;
+      outline: none;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .timeline-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 10px var(--cyan);
+      cursor: pointer;
+      transition: transform 0.1s ease;
+    }
+
+    .timeline-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.25);
+    }
+
+    .controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    .playback-buttons {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .btn-circle {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--cyan), #00aaff);
+      border: none;
+      color: #07090e;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      cursor: pointer;
+      box-shadow: 0 0 20px var(--cyan-glow);
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .btn-circle:hover {
+      transform: scale(1.08);
+      box-shadow: 0 0 28px var(--cyan);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+
+    .volume-control {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .volume-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100px;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 2px;
+      outline: none;
+    }
+
+    .volume-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #ffffff;
+      cursor: pointer;
+    }
+
+    /* Stem Matrix & Details Section */
+    .details-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 24px;
+    }
+
+    @media (max-width: 980px) {
+      .details-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 24px;
+      backdrop-filter: blur(16px);
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 14px;
+    }
+
+    .panel-title {
+      font-size: 16px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Stems List */
+    .stems-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .stem-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: rgba(7, 9, 14, 0.6);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      transition: all 0.2s ease;
+    }
+
+    .stem-item:hover {
+      border-color: rgba(255, 255, 255, 0.15);
+      background: rgba(18, 24, 38, 0.6);
+    }
+
+    .stem-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .stem-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    .stem-name {
+      font-weight: 600;
+      color: #ffffff;
+    }
+
+    .stem-group {
+      font-size: 10px;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.05);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    .stem-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-tag {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-tag.active {
+      background: rgba(0, 240, 255, 0.2);
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    /* Preset and Package List */
+    .asset-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .asset-card {
+      background: rgba(7, 9, 14, 0.6);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+    }
+
+    .asset-name {
+      font-weight: 600;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .asset-type {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--cyan);
+    }
+
+    /* Suno Prompt Box */
+    .suno-box {
+      background: rgba(7, 9, 14, 0.7);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.5;
+      position: relative;
+    }
+
+    .suno-copy-btn {
+      align-self: flex-start;
+      background: rgba(0, 240, 255, 0.15);
+      border: 1px solid var(--cyan);
+      color: var(--cyan);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 11px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .suno-copy-btn:hover {
+      background: var(--cyan);
+      color: #07090e;
+    }
+
+    footer {
+      margin-top: auto;
+      padding: 24px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border-color);
+      background: rgba(7, 9, 14, 0.9);
+      font-family: 'JetBrains Mono', monospace;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="brand-icon">⚡</div>
+      <div>
+        <div class="brand-title">LUMI MUSIC — DEADMAU5 MASTER STUDIO</div>
+      </div>
+      <div class="brand-badge">DSP Synthesizer & Visualizer</div>
+    </div>
+    <div>
+      <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--text-muted);">
+        24-Bit 48kHz PCM • Hybrid Golden Master (-5.0 LUFS)
+      </span>
+    </div>
+  </header>
+
+  <div class="container">
+
+    <!-- 3 Tracks Showcase -->
+    <div class="track-grid">
+      <!-- Track 1 -->
+      <div class="track-card active" id="card-0" onclick="selectTrack(0)">
+        <div class="track-top">
+          <span class="track-number">TRACK 01 // 88 BARS</span>
+          <span class="track-genre-tag genre-prog">Progressive House</span>
+        </div>
+        <div class="track-title">Strobe Odyssey</div>
+        <div class="track-inspiration">Inspired by <em>Strobe</em>, <em>Faxing Berlin</em> &amp; <em>The Veldt</em>. Evolving 16th-note analog plucks with 32-bar filter opening, lush minor-9th chords, and locked 43.65 Hz mono sub-bass.</div>
+        <div class="track-metrics">
+          <div class="track-metric-item">BPM: <span class="track-metric-val">128</span></div>
+          <div class="track-metric-item">Key: <span class="track-metric-val">F Minor</span></div>
+          <div class="track-metric-item">Sub: <span class="track-metric-val">43.65 Hz</span></div>
+          <div class="track-metric-item">Master: <span class="track-metric-val">-5.0 LUFS</span></div>
+        </div>
+      </div>
+
+      <!-- Track 2 -->
+      <div class="track-card" id="card-1" onclick="selectTrack(1)">
+        <div class="track-top">
+          <span class="track-number">TRACK 02 // 88 BARS</span>
+          <span class="track-genre-tag genre-electro">Electro House</span>
+        </div>
+        <div class="track-title">Ghosts In The Machine</div>
+        <div class="track-inspiration">Inspired by <em>Ghosts 'n' Stuff</em>, <em>Moar Ghosts</em> &amp; <em>FML</em>. Syncopated organ/saw chord stabs, dirty FM electro bass, crisp 2&amp;4 house claps, and explosive club drops.</div>
+        <div class="track-metrics">
+          <div class="track-metric-item">BPM: <span class="track-metric-val">128</span></div>
+          <div class="track-metric-item">Key: <span class="track-metric-val">C Minor</span></div>
+          <div class="track-metric-item">Sub: <span class="track-metric-val">32.70 Hz</span></div>
+          <div class="track-metric-item">Master: <span class="track-metric-val">-5.0 LUFS</span></div>
+        </div>
+      </div>
+
+      <!-- Track 3 -->
+      <div class="track-card" id="card-2" onclick="selectTrack(2)">
+        <div class="track-top">
+          <span class="track-number">TRACK 03 // 88 BARS</span>
+          <span class="track-genre-tag genre-techno">Melodic Techno</span>
+        </div>
+        <div class="track-title">Avaritia Nexus</div>
+        <div class="track-inspiration">Inspired by <em>Avaritia</em>, <em>Monophobia</em> &amp; <em>Bridged By A Lightwave</em>. Dark polyrhythmic modular synth arpeggio, 24dB Moog ladder filter sweeps, and saturated acid sub rumble.</div>
+        <div class="track-metrics">
+          <div class="track-metric-item">BPM: <span class="track-metric-val">126</span></div>
+          <div class="track-metric-item">Key: <span class="track-metric-val">G# Minor</span></div>
+          <div class="track-metric-item">Sub: <span class="track-metric-val">51.91 Hz</span></div>
+          <div class="track-metric-item">Master: <span class="track-metric-val">-5.0 LUFS</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Visualizer & Transport Stage -->
+    <div class="studio-stage">
+      <div class="visualizer-container">
+        <div class="visualizer-overlay">
+          <button class="viz-mode-btn active" id="btn-viz-wave" onclick="setVizMode('wave')">NEON WAVEFORM</button>
+          <button class="viz-mode-btn" id="btn-viz-fft" onclick="setVizMode('fft')">64-BAND SPECTRUM</button>
+          <button class="viz-mode-btn" id="btn-viz-radial" onclick="setVizMode('radial')">RADIAL APEX</button>
+        </div>
+        <canvas id="visualizerCanvas"></canvas>
+      </div>
+
+      <div class="transport-bar">
+        <div class="timeline-wrapper">
+          <span id="timeCurrent">0:00</span>
+          <input type="range" class="timeline-slider" id="timelineSlider" min="0" max="100" value="0" oninput="seekAudio(this.value)">
+          <span id="timeTotal">2:45</span>
+        </div>
+
+        <div class="controls-row">
+          <div class="playback-buttons">
+            <button class="btn-circle" id="playBtn" onclick="togglePlay()">▶</button>
+            <div>
+              <div style="font-weight: 800; font-size: 16px;" id="currentTrackTitle">Strobe Odyssey (Full Mix Mastered)</div>
+              <div style="font-size: 12px; color: var(--text-muted);" id="currentTrackSub">Deadmau5 Progressive House • 128 BPM • 24-bit 48kHz WAV</div>
+            </div>
+          </div>
+
+          <div style="display: flex; align-items: center; gap: 16px;">
+            <div class="volume-control">
+              <span>🔊</span>
+              <input type="range" class="volume-slider" id="volumeSlider" min="0" max="1" step="0.01" value="0.85" oninput="setVolume(this.value)">
+            </div>
+            <a id="downloadMasterBtn" href="output/Strobe_Odyssey/Stems/12_FULL_MIX_MASTERED.wav" download class="btn-secondary">
+              📥 Download Master WAV
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stems & Asset Bundle Details -->
+    <div class="details-grid">
+      <!-- Discrete Stems Matrix -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">
+            <span>🎚️ Discrete Stems Matrix (24-bit 48kHz)</span>
+          </div>
+          <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--cyan);">11 Multi-Track Stems</span>
+        </div>
+
+        <div class="stems-list" id="stemsList">
+          <!-- Dynamically populated -->
+        </div>
+      </div>
+
+      <!-- Vital Presets & Suno Descriptors -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">
+            <span>🎹 Vital Synthesizer Presets</span>
+          </div>
+          <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--magenta);">.vital JSON</span>
+        </div>
+
+        <div class="asset-list">
+          <div class="asset-card">
+            <div class="asset-name"><span>🔮</span> DEADMAU5_STROBE_PLUCK</div>
+            <div class="asset-type">PLUCK / FILTER</div>
+          </div>
+          <div class="asset-card">
+            <div class="asset-name"><span>⚡</span> DEADMAU5_GHOSTS_STAB</div>
+            <div class="asset-type">CHORD STAB</div>
+          </div>
+          <div class="asset-card">
+            <div class="asset-name"><span>🎛️</span> DEADMAU5_MODULAR_ARP</div>
+            <div class="asset-type">24dB LADDER</div>
+          </div>
+          <div class="asset-card">
+            <div class="asset-name"><span>🔊</span> DEADMAU5_ELECTRO_BASS</div>
+            <div class="asset-type">FM SAW BITE</div>
+          </div>
+        </div>
+
+        <div class="panel-header" style="margin-top: 10px;">
+          <div class="panel-title">
+            <span>📋 Suno Audio Descriptor</span>
+          </div>
+        </div>
+
+        <div class="suno-box">
+          <div id="sunoPromptText">Deadmau5-style euphoric progressive house with evolving 16th-note analog pluck melody, gradual low-pass filter cutoff envelope opening across 32 bars, lush minor-ninth and add9 chord progressions, locked 4-on-the-floor kick, rolling 16th-note analog bassline with sub-bass at 43.65Hz.</div>
+          <button class="suno-copy-btn" onclick="copySunoPrompt()">📋 COPY PROMPT FOR SUNO</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <footer>
+    ⚡ LUMI MUSIC — Autonomous Headless Touring Music Production Engine • Built by CardSorting & Nous Research
+  </footer>
+
+  <audio id="audioElement" preload="auto"></audio>
+
+  <script>
+    const tracks = [
+      {
+        title: "Strobe Odyssey",
+        sub: "Deadmau5 Progressive House • 128 BPM • F Minor",
+        folder: "Strobe_Odyssey",
+        audioPath: "output/Strobe_Odyssey/Stems/12_FULL_MIX_MASTERED.wav",
+        prompt: "Deadmau5-style euphoric progressive house with evolving 16th-note analog pluck melody, gradual low-pass filter cutoff envelope opening across 32 bars, lush minor-ninth and add9 chord progressions, locked 4-on-the-floor kick, rolling 16th-note analog bassline with sub-bass at 43.65Hz, crisp offbeat open hi-hats, tape delay echoes, and euphoric festival climax."
+      },
+      {
+        title: "Ghosts In The Machine",
+        sub: "Deadmau5 Electro House • 128 BPM • C Minor",
+        folder: "Ghosts_In_The_Machine",
+        audioPath: "output/Ghosts_In_The_Machine/Stems/12_FULL_MIX_MASTERED.wav",
+        prompt: "Deadmau5-style high-energy electro house with biting syncopated saw and organ chord stabs, dirty buzzing FM electro bassline with tube saturation, punchy 4-on-the-floor kick, crisp snappy house claps on beats 2 and 4, locked sub-bass at 32.70Hz, and club-shaking drop dynamics."
+      },
+      {
+        title: "Avaritia Nexus",
+        sub: "Deadmau5 Dark Modular Melodic Techno • 126 BPM • G# Minor",
+        folder: "Avaritia_Nexus",
+        audioPath: "output/Avaritia_Nexus/Stems/12_FULL_MIX_MASTERED.wav",
+        prompt: "Deadmau5-style dark modular melodic techno with hypnotic polyrhythmic modular synth arpeggios, continuous 24dB Moog ladder resonant filter automation, saturated acid sub-bass at 51.91Hz, heavy techno kick, and atmospheric space reverberation."
+      }
+    ];
+
+    const stemDefs = [
+      { name: "01_KICK", group: "DRUMS", color: "#ff3366" },
+      { name: "02_SNARE", group: "DRUMS", color: "#ff6633" },
+      { name: "03_CYMBALS_PERC", group: "DRUMS", color: "#ffcc00" },
+      { name: "04_SUB_BASS", group: "BASS", color: "#00f0ff" },
+      { name: "05_MIDBASS_GROWL_A", group: "BASS", color: "#9d00ff" },
+      { name: "06_MIDBASS_SCREECH_B", group: "BASS", color: "#e000ff" },
+      { name: "09_LEADS_CHORDS", group: "SYNTH", color: "#00ff99" },
+      { name: "10_FX_RISERS", group: "FX", color: "#3399ff" },
+      { name: "11_VOCALS_HYPE", group: "VOCALS", color: "#ff00aa" },
+      { name: "12_FULL_MIX_MASTERED", group: "MASTER", color: "#ffffff" }
+    ];
+
+    let currentTrackIdx = 0;
+    let isPlaying = false;
+    let vizMode = 'wave';
+
+    const audio = document.getElementById('audioElement');
+    const playBtn = document.getElementById('playBtn');
+    const timeCurrent = document.getElementById('timeCurrent');
+    const timeTotal = document.getElementById('timeTotal');
+    const timelineSlider = document.getElementById('timelineSlider');
+    const canvas = document.getElementById('visualizerCanvas');
+    const ctx = canvas.getContext('2d');
+
+    let audioCtx = null;
+    let analyser = null;
+    let sourceNode = null;
+    let dataArray = null;
+
+    function initAudioContext() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 256;
+        sourceNode = audioCtx.createMediaElementSource(audio);
+        sourceNode.connect(analyser);
+        analyser.connect(audioCtx.destination);
+        dataArray = new Uint8Array(analyser.frequencyBinCount);
+      }
+    }
+
+    function renderStemsList() {
+      const track = tracks[currentTrackIdx];
+      const container = document.getElementById('stemsList');
+      container.innerHTML = '';
+
+      stemDefs.forEach(s => {
+        const item = document.createElement('div');
+        item.className = 'stem-item';
+        item.innerHTML = `
+          <div class="stem-left">
+            <div class="stem-dot" style="background: ${s.color}; box-shadow: 0 0 8px ${s.color};"></div>
+            <span class="stem-name">${s.name}.wav</span>
+            <span class="stem-group">${s.group}</span>
+          </div>
+          <div class="stem-actions">
+            <a href="output/${track.folder}/Stems/${s.name}.wav" download class="btn-tag">WAV</a>
+          </div>
+        `;
+        container.appendChild(item);
+      });
+    }
+
+    function selectTrack(idx) {
+      currentTrackIdx = idx;
+      const track = tracks[idx];
+
+      document.querySelectorAll('.track-card').forEach((c, i) => {
+        c.classList.toggle('active', i === idx);
+      });
+
+      document.getElementById('currentTrackTitle').innerText = `${track.title} (Full Mix Mastered)`;
+      document.getElementById('currentTrackSub').innerText = track.sub;
+      document.getElementById('downloadMasterBtn').href = track.audioPath;
+      document.getElementById('sunoPromptText').innerText = track.prompt;
+
+      audio.src = track.audioPath;
+      timelineSlider.value = 0;
+      timeCurrent.innerText = '0:00';
+
+      renderStemsList();
+
+      if (isPlaying) {
+        audio.play().catch(() => {});
+      }
+    }
+
+    function togglePlay() {
+      initAudioContext();
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+
+      if (audio.paused) {
+        audio.play().then(() => {
+          isPlaying = true;
+          playBtn.innerText = '❚❚';
+        }).catch(() => {
+          // In case local file needs interaction
+          isPlaying = true;
+          playBtn.innerText = '❚❚';
+        });
+      } else {
+        audio.pause();
+        isPlaying = false;
+        playBtn.innerText = '▶';
+      }
+    }
+
+    function seekAudio(val) {
+      if (audio.duration) {
+        audio.currentTime = (val / 100) * audio.duration;
+      }
+    }
+
+    function setVolume(val) {
+      audio.volume = val;
+    }
+
+    function setVizMode(mode) {
+      vizMode = mode;
+      document.getElementById('btn-viz-wave').classList.toggle('active', mode === 'wave');
+      document.getElementById('btn-viz-fft').classList.toggle('active', mode === 'fft');
+      document.getElementById('btn-viz-radial').classList.toggle('active', mode === 'radial');
+    }
+
+    function copySunoPrompt() {
+      const text = document.getElementById('sunoPromptText').innerText;
+      navigator.clipboard.writeText(text).then(() => {
+        const btn = document.querySelector('.suno-copy-btn');
+        btn.innerText = '✅ PROMPT COPIED!';
+        setTimeout(() => btn.innerText = '📋 COPY PROMPT FOR SUNO', 2000);
+      });
+    }
+
+    audio.addEventListener('timeupdate', () => {
+      if (audio.duration) {
+        const prog = (audio.currentTime / audio.duration) * 100;
+        timelineSlider.value = prog;
+        const curMins = Math.floor(audio.currentTime / 60);
+        const curSecs = Math.floor(audio.currentTime % 60);
+        timeCurrent.innerText = `${curMins}:${curSecs.toString().padStart(2, '0')}`;
+      }
+    });
+
+    audio.addEventListener('loadedmetadata', () => {
+      const durMins = Math.floor(audio.duration / 60);
+      const durSecs = Math.floor(audio.duration % 60);
+      timeTotal.innerText = `${durMins}:${durSecs.toString().padStart(2, '0')}`;
+    });
+
+    audio.addEventListener('ended', () => {
+      isPlaying = false;
+      playBtn.innerText = '▶';
+      timelineSlider.value = 0;
+    });
+
+    // Resize Canvas
+    function resizeCanvas() {
+      canvas.width = canvas.parentElement.clientWidth * window.devicePixelRatio;
+      canvas.height = canvas.parentElement.clientHeight * window.devicePixelRatio;
+      ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    // Visualizer Loop
+    function drawVisualizer() {
+      requestAnimationFrame(drawVisualizer);
+      const width = canvas.parentElement.clientWidth;
+      const height = canvas.parentElement.clientHeight;
+
+      ctx.clearRect(0, 0, width, height);
+
+      if (!analyser || !isPlaying) {
+        // Ambient Idle Animation
+        const time = Date.now() * 0.002;
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = 'rgba(0, 240, 255, 0.4)';
+        ctx.beginPath();
+        for (let x = 0; x < width; x += 4) {
+          const y = height / 2 + Math.sin(x * 0.02 + time) * 15 * Math.sin(time * 0.5);
+          if (x === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        return;
+      }
+
+      if (vizMode === 'wave') {
+        analyser.getByteTimeDomainData(dataArray);
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = '#00f0ff';
+        ctx.shadowBlur = 15;
+        ctx.shadowColor = '#00f0ff';
+        ctx.beginPath();
+
+        const sliceWidth = width / dataArray.length;
+        let x = 0;
+
+        for (let i = 0; i < dataArray.length; i++) {
+          const v = dataArray[i] / 128.0;
+          const y = (v * height) / 2;
+
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+
+          x += sliceWidth;
+        }
+
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+      } else if (vizMode === 'fft') {
+        analyser.getByteFrequencyData(dataArray);
+        const barCount = 48;
+        const barWidth = (width / barCount) - 3;
+
+        for (let i = 0; i < barCount; i++) {
+          const val = dataArray[i * 2] || 0;
+          const barHeight = (val / 255) * (height - 30);
+          const x = i * (barWidth + 3);
+          const y = height - barHeight;
+
+          const grad = ctx.createLinearGradient(0, height, 0, 0);
+          grad.addColorStop(0, '#00f0ff');
+          grad.addColorStop(0.5, '#9d00ff');
+          grad.addColorStop(1, '#ff007f');
+
+          ctx.fillStyle = grad;
+          ctx.fillRect(x, y, barWidth, barHeight);
+        }
+      } else if (vizMode === 'radial') {
+        analyser.getByteFrequencyData(dataArray);
+        const centerX = width / 2;
+        const centerY = height / 2;
+        const radius = Math.min(width, height) * 0.28;
+        const numPoints = 64;
+
+        ctx.strokeStyle = '#00ff88';
+        ctx.shadowBlur = 20;
+        ctx.shadowColor = '#00ff88';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+
+        for (let i = 0; i < numPoints; i++) {
+          const angle = (i / numPoints) * Math.PI * 2;
+          const val = dataArray[i % dataArray.length] || 0;
+          const r = radius + (val / 255) * 45;
+          const x = centerX + Math.cos(angle) * r;
+          const y = centerY + Math.sin(angle) * r;
+
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+      }
+    }
+
+    selectTrack(0);
+    drawVisualizer();
+  </script>
+</body>
+</html>

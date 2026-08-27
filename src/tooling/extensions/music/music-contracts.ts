@@ -9,7 +9,13 @@ export type EDMGenre =
   | 'melodic_dubstep'
   | 'neurofunk_dnb'
   | 'midtempo'
-  | 'festival_trap';
+  | 'festival_trap'
+  | 'progressive_house'
+  | 'electro_house'
+  | 'melodic_techno'
+  | 'brostep'
+  | 'uk_bass'
+  | 'hybrid_trap';
 
 export type RootMusicalKey =
   | 'C'
@@ -165,6 +171,7 @@ export interface HeadlessProductionResult {
     readonly vitalPresets: readonly string[];
     readonly midiFiles: readonly string[];
     readonly fohReport: string;
+    readonly masteringReport?: string;
     readonly sunoDescriptorTxt: string;
     readonly sunoPromptJson: string;
   };

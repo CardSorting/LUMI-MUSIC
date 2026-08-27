@@ -51,6 +51,18 @@ export class SunoDescriptorEngine {
       instrumentationText = `Fast 174 BPM rolling two-step kick and snappy 215Hz snare, resampled neurofunk Reese bass with LFO-modulated notch filters, continuous sub-bass, rapid 16th breakbeat shuffles, and atmospheric sci-fi pad intro`;
     } else if (genre === 'midtempo') {
       instrumentationText = `Industrial four-on-the-floor 105 BPM stomp kick, 190Hz snare, dark distorted acid basslines, gritty mid-bass growls, short punchy sub-bass at ${subHz.toFixed(2)}Hz, and cyberpunk atmospheric chords`;
+    } else if (genre === 'progressive_house') {
+      instrumentationText = `Deadmau5-style euphoric progressive house with evolving 16th-note analog pluck melody, gradual low-pass filter cutoff envelope opening across 32 bars, lush minor-ninth and add9 chord progressions, locked 4-on-the-floor kick, rolling 16th-note analog bassline with sub-bass at ${subHz.toFixed(2)}Hz, crisp offbeat open hi-hats, tape delay echoes, and euphoric festival climax`;
+    } else if (genre === 'electro_house') {
+      instrumentationText = `Deadmau5-style high-energy electro house with biting syncopated saw and organ chord stabs, dirty buzzing FM electro bassline with tube saturation, punchy 4-on-the-floor kick, crisp snappy house claps on beats 2 and 4, locked sub-bass at ${subHz.toFixed(2)}Hz, and club-shaking drop dynamics`;
+    } else if (genre === 'melodic_techno') {
+      instrumentationText = `Deadmau5-style dark modular melodic techno with hypnotic polyrhythmic modular synth arpeggios, continuous 24dB Moog ladder resonant filter automation, saturated acid sub-bass at ${subHz.toFixed(2)}Hz, heavy techno kick, and atmospheric space reverberation`;
+    } else if (genre === 'brostep') {
+      instrumentationText = `Skrillex-style classic 140 BPM brostep anthem with iconic formant 'Yoi' talking bass growls, razor FM screeches, pitched vocal stutter chops, massive 200Hz punchy festival snare, locked sub-bass at ${subHz.toFixed(2)}Hz, and explosive half-time drop switchups`;
+    } else if (genre === 'uk_bass') {
+      instrumentationText = `Skrillex-style modern 140 BPM UK garage bass with rolling syncopated 2-step percussion, chest-thumping 808 sub rumble at ${subHz.toFixed(2)}Hz, metallic rim clicks, Flowdan-style chopped vocal chants, and dark minimal club energy`;
+    } else if (genre === 'hybrid_trap') {
+      instrumentationText = `Skrillex & Jack U-style 150 BPM hybrid festival trap banger with pitch-bent brass horn stabs, screaming laser lead arpeggios, sliding 808 sub-bass at ${subHz.toFixed(2)}Hz, rapid 32nd hi-hat rolls, and riotous festival climax`;
     } else { // festival_trap
       instrumentationText = `Heavy saturated 808 sub bass slides at ${subHz.toFixed(2)}Hz, sharp punch snare, aggressive high-pitch laser screech leads, brass horn stabs, rolling 32nd triplet hi-hats, and festival hype vocal chants`;
     }
@@ -58,7 +70,7 @@ export class SunoDescriptorEngine {
     const uploadContentDescription = `Full completed festival EDM / ${genreInfo.name} track at ${bpm} BPM in ${key} ${scale.toUpperCase()} (${timeFormatted} duration, ${totalBars} bars, ${variation} variation). Instrumentation: ${instrumentationText}. Mix features full 7-section festival arrangement (Intro, Buildup 1, Drop 1, Melodic Breakdown, Buildup 2, Climax Drop 2, Outro), professional stereo width, and commercial festival master limiting calibrated at -4.5 LUFS with -0.3 dB True Peak headroom.`;
 
     // 2. Tags for Suno's "Style of Music" box
-    const styleTags = `${genreInfo.name}, ${bpm} BPM, ${key} ${scale.toUpperCase()}, Heavy Sub Bass, Metallic Screech, Machine Gun Chug, -4.5 LUFS Master, Festival Headliner Anthem, EDC BassPod, Lost Lands, PK Sound CX800`;
+    const styleTags = `${genreInfo.name}, ${bpm} BPM, ${key} ${scale.toUpperCase()}, ${genreInfo.tags.join(', ')}, -5.0 LUFS Master, Deadmau5 Style, Festival Headliner Anthem`;
 
     // 3. Section structure conditioning tags
     const lyricsStructurePrompt = `[Intro - Atmospheric Chords]
