@@ -8,7 +8,7 @@ Field: "Describes the contents of your uploaded audio"
 (e.g., Short piano chord progression, slow tempo, recorded on a phone)
 
 >>> PASTE BELOW INTO SUNO'S AUDIO DESCRIPTION BOX: <<<
-Full completed festival EDM / Skrillex Hybrid Trap / Jack Ü Banger track at 150 BPM in C# MINOR (2:20 duration, 88 bars, high variation). Instrumentation: Skrillex & Jack U-style 150 BPM hybrid festival trap banger with pitch-bent brass horn stabs, screaming laser lead arpeggios, sliding 808 sub-bass at 34.65Hz, rapid 32nd hi-hat rolls, and riotous festival climax. Mix features full 7-section festival arrangement (Intro, Buildup 1, Drop 1, Melodic Breakdown, Buildup 2, Climax Drop 2, Outro), professional stereo width, and commercial festival master limiting calibrated at -4.5 LUFS with -0.3 dB True Peak headroom.
+Full completed festival EDM / Melodic Dubstep / Color Bass track at 140 BPM in A# MINOR (3:39 duration, 128 bars, high variation). Instrumentation: Cinematic punch kick, layered 205Hz snare with wide gated reverb, smooth sub-bass at 58.27Hz, massive 7-voice supersaw chord stacks, color bass comb-filtered vocal leads, emotional intro melody, and explosive half-time festival drop. Mix features full 7-section festival arrangement (Intro, Buildup 1, Drop 1, Melodic Breakdown, Buildup 2, Climax Drop 2, Outro), professional stereo width, and commercial festival master limiting calibrated at -4.5 LUFS with -0.3 dB True Peak headroom.
 
 ================================================================================
 🏷️ 2. SUNO STYLE OF MUSIC TAGS (COPY & PASTE)
@@ -16,7 +16,7 @@ Full completed festival EDM / Skrillex Hybrid Trap / Jack Ü Banger track at 150
 Field: "Style of Music"
 
 >>> PASTE BELOW INTO SUNO'S STYLE BOX: <<<
-Skrillex Hybrid Trap / Jack Ü Banger, 150 BPM, C# MINOR, Skrillex, 150 BPM, Jack U, Hybrid Trap, Brass Stabs, Laser Leads, Purple Lamborghini Vibe, 808 Glide, -5.0 LUFS Master, Deadmau5 Style, Festival Headliner Anthem
+Melodic Dubstep / Color Bass, 140 BPM, A# MINOR, Melodic Dubstep, 145 BPM, Supersaw Chords, Emotional Vocal Lead, Color Bass, Wide Stereo, -5.0 LUFS Master, Deadmau5 Style, Festival Headliner Anthem
 
 ================================================================================
 📑 3. SUNO STRUCTURE & SECTION CONDITIONING TAGS
@@ -37,10 +37,10 @@ Field: "Lyrics" / "Structure"
 ================================================================================
 ⚡ 4. AUDIO FILE TECHNICAL CALIBRATION SUMMARY
 ================================================================================
-- Track Title:         Purple Banger
-- Tempo / BPM:         150 BPM
-- Harmonic Scale:      C# MINOR
-- Full Song Length:    2:20 (88 Bars)
-- Sub Fundamental:     34.65 Hz
+- Track Title:         明日の歌 — Ashita no Uta
+- Tempo / BPM:         140 BPM
+- Harmonic Scale:      A# MINOR
+- Full Song Length:    3:39 (128 Bars)
+- Sub Fundamental:     58.27 Hz
 - Integrated Loudness: -4.5 LUFS (-0.3 dB True Peak)
 ================================================================================

@@ -345,8 +345,42 @@
   <header>
     <div class="brand-section">
       <div class="logo-badge">LUMI OS</div>
-      <div class="track-title">145 BPM HEAVY TEAROUT</div>
-      <div class="golden-master-tag">HYBRID GOLDEN MASTER</div>
+      <div class="track-info">
+        <h1>LUMI // HYBRID AUDIO-VISUAL ENGINE</h1>
+        <p>100% PROCEDURAL REAL-TIME SYNTHESIS • 60 FPS • MASTER AUDIO ENGINE</p>
+      </div>
+    </div>
+    
+    <div style="display: flex; align-items: center; gap: 12px;">
+      <label for="trackSelect" style="font-size: 0.75rem; color: #888; letter-spacing: 1px;">TRACK:</label>
+      <select id="trackSelect" style="background: #111; color: #00f0ff; border: 1px solid #333; padding: 6px 12px; border-radius: 4px; font-family: monospace; font-size: 0.8rem; outline: none; cursor: pointer;">
+        <option value="purple_banger" selected>🟣 PURPLE BANGER (150 BPM HYBRID TRAP)</option>
+        <option value="heavy_tearout">⚡ 145 BPM HEAVY TEAROUT IN</option>
+      </select>
+    </div>
+
+    <!-- Live HUD Telemetry -->
+    <div class="hud-telemetry">
+      <div class="hud-item">
+        <span class="hud-label">TEMPO</span>
+        <span class="hud-val" id="hudBpm">150.0 BPM</span>
+      </div>
+      <div class="hud-item">
+        <span class="hud-label">KEY / SCALE</span>
+        <span class="hud-val" id="hudKey">C# MINOR</span>
+      </div>
+      <div class="hud-item">
+        <span class="hud-label">SUB FUNDAMENTAL</span>
+        <span class="hud-val" id="hudSub">34.65 Hz</span>
+      </div>
+      <div class="hud-item">
+        <span class="hud-label">LOUDNESS</span>
+        <span class="hud-val" id="hudLufs">-4.5 LUFS</span>
+      </div>
+      <div class="hud-item">
+        <span class="hud-label">ARRANGEMENT BAR</span>
+        <span class="hud-val" id="hudBar">BAR 001/128</span>
+      </div>
     </div>
 
     <div class="section-badge-center" id="sectionBadge">
@@ -441,12 +475,63 @@
     const videoSource = document.getElementById('videoSource');
     const fullscreenBtn = document.getElementById('fullscreenBtn');
 
-    let audioCtx, analyser, dataArray, timeData;
-    let isAudioSetup = false;
-    let currentMode = 'mandala';
-    const BPM = 145.0;
-    const BEAT_DUR = 60.0 / BPM;
-    const BAR_DUR = BEAT_DUR * 4.0;
+    const trackSelect = document.getElementById('trackSelect');
+    const hudBpm = document.getElementById('hudBpm');
+    const hudKey = document.getElementById('hudKey');
+    const hudSub = document.getElementById('hudSub');
+    const hudLufs = document.getElementById('hudLufs');
+    const hudBar = document.getElementById('hudBar');
+
+    const TRACKS = {
+      purple_banger: {
+        title: 'Purple Banger',
+        bpm: 150.0,
+        key: 'C# MINOR',
+        subHz: '34.65 Hz',
+        lufs: '-4.5 LUFS',
+        totalBars: 128,
+        audioSrc: 'clean/Purple_Banger_HYBRID_GOLDEN_MASTERED.wav',
+        video16x9: 'output/Purple_Banger_OFFICIAL_MUSIC_VIDEO_1080P.mp4',
+        video9x16: 'output/Purple_Banger_SHORTS_REELS_TIKTOK_9x16.mp4'
+      },
+      heavy_tearout: {
+        title: '145 BPM Heavy Tearout In',
+        bpm: 145.0,
+        key: 'F MINOR',
+        subHz: '43.65 Hz',
+        lufs: '-5.4 LUFS',
+        totalBars: 113,
+        audioSrc: 'clean/145_BPM_Heavy_Tearout_In_HYBRID_GOLDEN_MASTERED.wav',
+        video16x9: 'output/145_BPM_Heavy_Tearout_OFFICIAL_MUSIC_VIDEO_1080P.mp4',
+        video9x16: 'output/145_BPM_Heavy_Tearout_SHORTS_REELS_TIKTOK_9x16.mp4'
+      }
+    };
+
+    let currentTrackKey = 'purple_banger';
+    let BPM = TRACKS[currentTrackKey].bpm;
+    let BEAT_DUR = 60.0 / BPM;
+    let BAR_DUR = BEAT_DUR * 4.0;
+
+    trackSelect.addEventListener('change', (e) => {
+      currentTrackKey = e.target.value;
+      const t = TRACKS[currentTrackKey];
+      BPM = t.bpm;
+      BEAT_DUR = 60.0 / BPM;
+      BAR_DUR = BEAT_DUR * 4.0;
+      hudBpm.textContent = `${t.bpm.toFixed(1)} BPM`;
+      hudKey.textContent = t.key;
+      hudSub.textContent = t.subHz;
+      hudLufs.textContent = t.lufs;
+      audio.pause();
+      playBtn.innerHTML = '▶';
+      audio.src = t.audioSrc;
+      audio.load();
+      seekSlider.value = 0;
+      curTimeDisplay.textContent = '00:00';
+    });
+
+    // Set initial audio source
+    audio.src = TRACKS[currentTrackKey].audioSrc;
 
     // Resize Canvas to device pixel ratio
     function resizeCanvas() {
@@ -503,7 +588,7 @@
       playBtn.innerHTML = '▶';
       videoWrapper.style.aspectRatio = '16/9';
       videoWrapper.style.maxWidth = '1280px';
-      videoSource.src = 'output/145_BPM_Heavy_Tearout_OFFICIAL_MUSIC_VIDEO_1080P.mp4';
+      videoSource.src = TRACKS[currentTrackKey].video16x9;
       officialVideoPlayer.load();
       videoModal.classList.add('open');
       officialVideoPlayer.currentTime = audio.currentTime;
@@ -515,7 +600,7 @@
       playBtn.innerHTML = '▶';
       videoWrapper.style.aspectRatio = '9/16';
       videoWrapper.style.maxWidth = '460px';
-      videoSource.src = 'output/145_BPM_Heavy_Tearout_SHORTS_REELS_TIKTOK_9x16.mp4';
+      videoSource.src = TRACKS[currentTrackKey].video9x16;
       officialVideoPlayer.load();
       videoModal.classList.add('open');
       officialVideoPlayer.currentTime = 0;

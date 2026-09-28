@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """
 LUMI 9:16 Short-Form Procedural Art & Video Engine (TikTok, YouTube Shorts, Reels)
+Track: 145 BPM Heavy Tearout In (Hybrid Golden Mastered)
+58-Second Extended High-Retention Cut: Pre-Buildup -> Buildup -> Drop 1A -> Machine Chug Switchup
 100% Algorithmic & Audio-Reactive Vertical Visual Synthesis in 1080x1920 60FPS
-Track: 145 BPM Heavy Tearout In (Hybrid Golden Mastered) — Viral Drop Cut (39.72s)
 """
 
 import os
@@ -26,20 +27,21 @@ BPM = 145.0
 BEAT_DUR = 60.0 / BPM
 BAR_DUR = BEAT_DUR * 4.0
 
-START_BAR = 16 # Bar 17 (Buildup start @ 26.4828s)
-NUM_BARS = 24  # 8 bars buildup + 16 bars drop = 24 bars (39.72s)
-START_TIME = START_BAR * BAR_DUR
-SLICE_DUR = NUM_BARS * BAR_DUR
-END_TIME = START_TIME + SLICE_DUR
+# 58.00-second target: 21.45s to 79.45s = 58.00s
+START_TIME = 21.45
+END_TIME = 79.45
+SLICE_DUR = 58.00
 
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 os.makedirs(PREVIEWS_DIR, exist_ok=True)
+
+print(f"[TEAROUT SHORTS] Start: {START_TIME:.2f}s | End: {END_TIME:.2f}s | Duration: {SLICE_DUR:.2f}s (58.00s)")
 
 # -----------------------------------------------------------------------------
 # 1. Audio Slice & Telemetry
 # -----------------------------------------------------------------------------
 def prepare_shorts_audio_and_telemetry(wav_path, fps=60.0):
-    print(f"[AUDIO] Slicing master audio for vertical shorts: {wav_path}")
+    print(f"[AUDIO] Slicing master audio for 58s vertical shorts: {wav_path}")
     with wave.open(wav_path, 'rb') as wf:
         n_channels = wf.getnchannels()
         sampwidth = wf.getsampwidth()
@@ -92,8 +94,8 @@ def prepare_shorts_audio_and_telemetry(wav_path, fps=60.0):
         wf_out.setframerate(framerate)
         wf_out.writeframes(interleaved.tobytes())
 
-    total_video_frames = int(SLICE_DUR * fps)
-    print(f"[AUDIO] Precomputing vertical telemetry for {total_video_frames} frames...")
+    total_video_frames = int(SLICE_DUR * fps) # 3480 frames
+    print(f"[AUDIO] Precomputing vertical telemetry for {total_video_frames} frames (58.00s)...")
 
     fft_size = 2048
     hop_size = int(framerate / fps)
@@ -118,7 +120,8 @@ def prepare_shorts_audio_and_telemetry(wav_path, fps=60.0):
     prev_spectrum = np.zeros(num_fft_bands, dtype=np.float32)
     prev_rms = 0.0
 
-    drop_slam_time = 8 * BAR_DUR # 13.24s
+    buildup_start_time = 26.48 - START_TIME # 5.03s
+    drop_slam_time = 39.72 - START_TIME     # 18.27s
 
     for f in range(total_video_frames):
         center_sample = int(f * hop_size)
@@ -162,35 +165,36 @@ def prepare_shorts_audio_and_telemetry(wav_path, fps=60.0):
         prev_spectrum = spectrum
 
         rel_time = f / fps
-        cur_bar = int(rel_time / BAR_DUR) + 1
-        cur_beat = int((rel_time % BAR_DUR) / BEAT_DUR) + 1
-        beat_phase = (rel_time % BEAT_DUR) / BEAT_DUR
-        global_bar = START_BAR + cur_bar
+        global_time = START_TIME + rel_time
+        cur_bar = int(global_time / BAR_DUR) + 1
+        cur_beat = int((global_time % BAR_DUR) / BEAT_DUR) + 1
+        beat_phase = (global_time % BEAT_DUR) / BEAT_DUR
 
-        is_buildup = cur_bar <= 8
-        is_drop = cur_bar > 8
+        is_prebuild = rel_time < buildup_start_time
+        is_buildup = (rel_time >= buildup_start_time) and (rel_time < drop_slam_time)
+        is_drop = rel_time >= drop_slam_time
         time_to_drop = max(0.0, drop_slam_time - rel_time)
 
-        if is_buildup:
+        if is_prebuild:
+            hook_text = "[*] PHASE 01: KINETIC CHARGE"
+            hook_sub = "PRE-BUILDUP GROOVE // 145 BPM"
+            hook_color = (255, 200, 0)
+        elif is_buildup:
             if time_to_drop > 2.2:
                 hook_text = "[!] WARNING: BASS DROP INCOMING"
                 hook_sub = f"DETONATION IN: {time_to_drop:04.1f}s"
                 hook_color = (0, 220, 255) # Gold
-            elif time_to_drop > 0.0:
+            else:
                 hook_text = "[*] PREPARE FOR IMPACT"
                 hook_sub = "HOLD ON // PRE-DROP CUT..."
                 hook_color = (0, 140, 255) # Orange
-            else:
-                hook_text = "[>>> MAXIMUM TEAROUT <<<]"
-                hook_sub = "145 BPM TEAROUT ASSAULT"
-                hook_color = (40, 40, 255)
         else:
-            drop_bar_num = cur_bar - 8
-            if drop_bar_num <= 8:
+            time_since_drop = rel_time - drop_slam_time
+            if time_since_drop < 26.48: # 16 bars Drop 1A
                 hook_text = "[>>> HEAVY TEAROUT ASSAULT <<<]"
                 hook_sub = "HALF-TIME HEADBANGER // 145 BPM"
                 hook_color = (30, 30, 255) # Crimson
-            else:
+            else: # Drop 1B Machine Chug Switchup
                 hook_text = "[>>> MACHINE CHUG RIOT <<<]"
                 hook_sub = "MAXIMUM FESTIVAL PRESSURE"
                 hook_color = (255, 0, 220) # Magenta
@@ -214,9 +218,9 @@ def prepare_shorts_audio_and_telemetry(wav_path, fps=60.0):
             'rel_time': rel_time,
             'duration': SLICE_DUR,
             'cur_bar': cur_bar,
-            'global_bar': global_bar,
             'cur_beat': cur_beat,
             'beat_phase': beat_phase,
+            'is_prebuild': is_prebuild,
             'is_buildup': is_buildup,
             'is_drop': is_drop,
             'time_to_drop': time_to_drop,
@@ -303,10 +307,14 @@ class VerticalShortsRenderer:
             neb_b = int(min(65, 15 + growl * 55))
             neb_g = int(min(30, 5 + screech * 35))
             neb_r = int(min(90, 30 + sub * 95))
-        else:
+        elif is_buildup:
             neb_b = int(min(30, 5 + sub * 35))
             neb_g = int(min(70, 15 + sub * 65))
             neb_r = int(min(85, 20 + sub * 85))
+        else:
+            neb_b = int(min(80, 20 + sub * 60))
+            neb_g = int(min(50, 10 + growl * 35))
+            neb_r = int(min(40, 10 + high * 30))
             
         cv2.circle(scene_img, (cam_cx, cam_cy), core_glow_r, (neb_b, neb_g, neb_r), -1)
         
@@ -314,7 +322,7 @@ class VerticalShortsRenderer:
         # C. 3D Concentric Tunnel Polygonal Rings
         # ---------------------------------------------------------
         num_rings = 10
-        tunnel_speed = t * (6.0 if is_drop else 7.5)
+        tunnel_speed = t * (6.0 if is_drop else (7.5 if is_buildup else 3.0))
         for r_i in range(num_rings):
             z = (r_i + (tunnel_speed % 1.0)) / num_rings
             ring_rad = int(60 + (z ** 2.2) * 580 * (1.0 + sub * 0.42))
@@ -341,11 +349,17 @@ class VerticalShortsRenderer:
                     int(30 + 190 * sub),
                     int(255 * z + 120 * growl)
                 )
-            else:
+            elif is_buildup:
                 ring_col = (
                     int(40 + 100 * high),
                     int(180 * fade + 75 * sub),
                     int(255 * fade)
+                )
+            else:
+                ring_col = (
+                    int(255 * fade),
+                    int(200 * fade),
+                    int(80 + 100 * screech)
                 )
             cv2.polylines(scene_img, [pts], True, ring_col, 2 if z < 0.65 else 1, cv2.LINE_AA)
 
@@ -377,7 +391,7 @@ class VerticalShortsRenderer:
                 cv2.line(scene_img, (in_x, in_y), (mx, my), tooth_col, 2, cv2.LINE_AA)
                 
         mandala_pts = np.array(mandala_pts, np.int32).reshape((-1, 1, 2))
-        mandala_col = (50, 50, 255) if is_drop else (0, 220, 255)
+        mandala_col = (50, 50, 255) if is_drop else ((0, 220, 255) if is_buildup else (255, 200, 0))
         cv2.polylines(scene_img, [mandala_pts], True, mandala_col, 2, cv2.LINE_AA)
 
         # Rotating Cyber Cogs
@@ -395,7 +409,7 @@ class VerticalShortsRenderer:
 
         # Inner Pulsating Plasma Eye
         iris_r = int(core_r * 0.38)
-        iris_col = (30, int(190 + 65 * sub), 255) if is_drop else (0, 230, 255)
+        iris_col = (30, int(190 + 65 * sub), 255) if is_drop else ((0, 230, 255) if is_buildup else (255, 220, 80))
         cv2.circle(scene_img, (cam_cx, cam_cy), iris_r, iris_col, -1, cv2.LINE_AA)
         cv2.circle(scene_img, (cam_cx, cam_cy), int(iris_r * 0.5), (255, 255, 255), -1, cv2.LINE_AA)
 
@@ -429,7 +443,7 @@ class VerticalShortsRenderer:
         # ---------------------------------------------------------
         # F. 3D Particle Swarm
         # ---------------------------------------------------------
-        p_speed_factor = 0.014 * (3.8 if is_drop else 5.5)
+        p_speed_factor = 0.014 * (3.8 if is_drop else (5.5 if is_buildup else 1.8))
         self.p_coords[:, 2] -= p_speed_factor * self.p_speeds * (1.0 + sub * 2.2)
         
         re_spawn = self.p_coords[:, 2] <= 0.05
@@ -469,7 +483,7 @@ class VerticalShortsRenderer:
             osc_pts.append([sx, sy])
             
         osc_pts = np.array(osc_pts, np.int32).reshape((-1, 1, 2))
-        laser_glow = (0, 120, 255) if is_drop else (0, 210, 255)
+        laser_glow = (0, 120, 255) if is_drop else ((0, 210, 255) if is_buildup else (255, 140, 0))
         cv2.polylines(scene_img, [osc_pts], False, laser_glow, 6, cv2.LINE_AA)
         cv2.polylines(scene_img, [osc_pts], False, (255, 255, 255), 2, cv2.LINE_AA)
 
@@ -538,7 +552,7 @@ class VerticalShortsRenderer:
         cv2.line(hud_img, (0, 140), (w, 140), (0, 220, 255) if not is_drop else (0, 50, 255), 2, cv2.LINE_AA)
         
         cv2.putText(hud_img, "LUMI // 145 BPM HEAVY TEAROUT", (45, 65), cv2.FONT_HERSHEY_DUPLEX, 0.78, (255, 255, 255), 1, cv2.LINE_AA)
-        cv2.putText(hud_img, "HYBRID GOLDEN MASTER | 9:16 SHORTS EDITION", (45, 105), cv2.FONT_HERSHEY_SIMPLEX, 0.44, (0, 220, 255), 1, cv2.LINE_AA)
+        cv2.putText(hud_img, "HYBRID GOLDEN MASTER | 58S SHORTS EDITION", (45, 105), cv2.FONT_HERSHEY_SIMPLEX, 0.44, (0, 220, 255), 1, cv2.LINE_AA)
 
         # 4-Beat Metronome in Top Right
         metro_x = w - 160
@@ -561,7 +575,7 @@ class VerticalShortsRenderer:
         cur_s = int(t % 60)
         cur_ms = int((t % 1) * 100)
         tot_s = int(t_data['duration'])
-        tele_str = f"BAR {t_data['cur_bar']:02d}/24 | 145.0 BPM | KEY: F-MIN | -5.4 LUFS | {cur_s:02d}.{cur_ms:02d}s / {tot_s:02d}s"
+        tele_str = f"BAR {t_data['cur_bar']:02d}/113 | 145.0 BPM | KEY: F-MIN | -5.4 LUFS | {cur_s:02d}.{cur_ms:02d}s / {tot_s:02d}s"
         cv2.putText(hud_img, tele_str, (cx - 310, 335), cv2.FONT_HERSHEY_SIMPLEX, 0.44, (220, 220, 220), 1, cv2.LINE_AA)
 
         # 4. Bottom Safe Telemetry Scopes (y: 1770)
@@ -590,7 +604,7 @@ class VerticalShortsRenderer:
         cv2.putText(hud_img, "43.6Hz SUB FLUX", (rad_cx - 52, rad_cy + 74), cv2.FONT_HERSHEY_SIMPLEX, 0.35, (190, 190, 190), 1, cv2.LINE_AA)
 
         # Center Bottom Safe Platform Branding
-        cv2.putText(hud_img, "TIKTOK / REELS / SHORTS | 1080x1920 60FPS", (cx - 195, h - 130), cv2.FONT_HERSHEY_SIMPLEX, 0.38, (150, 150, 150), 1, cv2.LINE_AA)
+        cv2.putText(hud_img, "TIKTOK / REELS / SHORTS | 58S DURATION", (cx - 190, h - 130), cv2.FONT_HERSHEY_SIMPLEX, 0.38, (150, 150, 150), 1, cv2.LINE_AA)
         cv2.putText(hud_img, "LUMI AGENT OS // HYBRID GOLDEN MASTER", (cx - 165, h - 105), cv2.FONT_HERSHEY_SIMPLEX, 0.34, (0, 220, 255), 1, cv2.LINE_AA)
 
         return hud_img
@@ -600,15 +614,16 @@ class VerticalShortsRenderer:
 # 3. Preview Generator
 # -----------------------------------------------------------------------------
 def generate_shorts_previews(telemetry, duration):
-    print(f"[PREVIEW] Rendering updated 9:16 preview snapshots...")
+    print(f"[PREVIEW] Rendering updated 58s 9:16 preview snapshots...")
     renderer = VerticalShortsRenderer(WIDTH, HEIGHT)
     
     milestones = [
-        (3.0, "short_01_buildup_warning.png"),
-        (11.5, "short_02_predrop_tension.png"),
-        (14.5, "short_03_drop_slam_explosion.png"),
-        (22.0, "short_04_tearout_mayhem.png"),
-        (32.0, "short_05_machine_chug.png"),
+        (3.0, "short_01_prebuild_groove.png"),
+        (12.0, "short_02_buildup_warning.png"),
+        (17.0, "short_03_predrop_tension.png"),
+        (22.0, "short_04_drop_slam_explosion.png"),
+        (35.0, "short_05_tearout_mayhem.png"),
+        (50.0, "short_06_machine_chug_riot.png"),
     ]
     
     for t_sec, fname in milestones:
@@ -621,13 +636,13 @@ def generate_shorts_previews(telemetry, duration):
 
 
 # -----------------------------------------------------------------------------
-# 4. Master 9:16 Video Rendering Pipeline
+# 4. Master 9:16 Video Rendering Pipeline (58.00s)
 # -----------------------------------------------------------------------------
 def render_vertical_shorts_video(telemetry, duration):
     total_frames = len(telemetry)
     print(f"\n=======================================================")
-    print(f"📱 LUMI 9:16 VERTICAL SHORTS RENDERING PIPELINE (1080x1920 60FPS)")
-    print(f"Total Frames: {total_frames} | Duration: {duration:.2f}s (24 Bars)")
+    print(f"📱 LUMI 58-SECOND VERTICAL SHORTS PIPELINE (1080x1920 60FPS)")
+    print(f"Total Frames: {total_frames} | Duration: {duration:.2f}s (58.00s)")
     print(f"Target: {OUTPUT_SHORTS_VIDEO}")
     print(f"=======================================================\n")
     
@@ -667,22 +682,22 @@ def render_vertical_shorts_video(telemetry, duration):
         frame_bgr = renderer.render_frame(t_data)
         proc.stdin.write(frame_bgr.tobytes())
         
-        if f % 150 == 0 or f == total_frames - 1:
+        if f % 200 == 0 or f == total_frames - 1:
             elapsed = time.time() - t_start
             fps_speed = (f + 1) / max(0.001, elapsed)
             percent = ((f + 1) / total_frames) * 100.0
             eta = (total_frames - (f + 1)) / max(0.001, fps_speed)
-            sys.stdout.write(f"\r[RENDER 9:16] Frame {f+1:04d}/{total_frames} ({percent:5.1f}%) | Speed: {fps_speed:5.1f} FPS | Elapsed: {elapsed:5.1f}s | ETA: {eta:5.1f}s")
+            sys.stdout.write(f"\r[RENDER 58S SHORTS] Frame {f+1:04d}/{total_frames} ({percent:5.1f}%) | Speed: {fps_speed:5.1f} FPS | Elapsed: {elapsed:5.1f}s | ETA: {eta:5.1f}s")
             sys.stdout.flush()
 
-    print("\n[RENDER 9:16] Frame piping complete. Finalizing video muxing...")
+    print("\n[RENDER 58S SHORTS] Frame piping complete. Finalizing video muxing...")
     proc.stdin.close()
     proc.wait()
     
     total_time = time.time() - t_start
     if os.path.exists(OUTPUT_SHORTS_VIDEO):
         v_size_mb = os.path.getsize(OUTPUT_SHORTS_VIDEO) / (1024 * 1024)
-        print(f"✅ 9:16 SHORTS VIDEO COMPLETE!")
+        print(f"✅ 58S SHORTS VIDEO COMPLETE!")
         print(f"Output File: {OUTPUT_SHORTS_VIDEO}")
         print(f"File Size: {v_size_mb:.2f} MB")
         print(f"Render Time: {total_time:.2f}s ({total_frames/total_time:.1f} avg FPS)")

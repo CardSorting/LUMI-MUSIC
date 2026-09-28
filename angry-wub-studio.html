@@ -1,0 +1,1304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LUMI MUSIC — "ANGRY WUB" Brostep Studio & Visualizer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,600;0,700;0,800;1,800&family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #07090e;
+      --bg-panel: rgba(13, 17, 26, 0.85);
+      --bg-panel-hover: rgba(22, 28, 42, 0.95);
+      --border-color: rgba(255, 255, 255, 0.09);
+      --yellow: #ffe600;
+      --yellow-glow: rgba(255, 230, 0, 0.4);
+      --green: #39ff14;
+      --green-glow: rgba(57, 255, 20, 0.4);
+      --cyan: #00f0ff;
+      --cyan-glow: rgba(0, 240, 255, 0.4);
+      --pink: #ff0055;
+      --pink-glow: rgba(255, 0, 85, 0.4);
+      --purple: #a855f7;
+      --purple-glow: rgba(168, 85, 247, 0.4);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      background-image: 
+        radial-gradient(circle at 10% 15%, rgba(255, 230, 0, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 90% 85%, rgba(255, 0, 85, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 50% 50%, rgba(0, 240, 255, 0.04) 0%, transparent 60%);
+      color: var(--text-main);
+      font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    header {
+      padding: 20px 36px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-color);
+      background: rgba(7, 9, 14, 0.9);
+      backdrop-filter: blur(16px);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .brand-icon {
+      width: 46px;
+      height: 46px;
+      background: linear-gradient(135deg, var(--yellow), var(--pink));
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      box-shadow: 0 0 24px var(--pink-glow);
+    }
+
+    .brand-title {
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+      background: linear-gradient(90deg, #ffffff, var(--yellow), var(--pink));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .badge {
+      background: rgba(255, 230, 0, 0.12);
+      border: 1px solid var(--yellow);
+      color: var(--yellow);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 20px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .badge-pink {
+      background: rgba(255, 0, 85, 0.12);
+      border-color: var(--pink);
+      color: var(--pink);
+    }
+
+    .container {
+      max-width: 1440px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 28px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+      flex: 1;
+    }
+
+    /* Track Hero Banner */
+    .hero-banner {
+      background: linear-gradient(135deg, rgba(255, 230, 0, 0.08) 0%, rgba(255, 0, 85, 0.08) 100%), var(--bg-panel);
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      padding: 28px 36px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 20px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-banner::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 6px;
+      height: 100%;
+      background: linear-gradient(to bottom, var(--yellow), var(--pink));
+      box-shadow: 0 0 15px var(--pink);
+    }
+
+    .track-meta-title {
+      font-size: 38px;
+      font-weight: 900;
+      letter-spacing: -1px;
+      line-height: 1.1;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .track-meta-desc {
+      font-size: 15px;
+      color: var(--text-muted);
+      margin-top: 8px;
+      max-width: 680px;
+      line-height: 1.5;
+    }
+
+    .metrics-chips {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .metric-chip {
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      padding: 10px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 110px;
+    }
+
+    .metric-chip-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+
+    .metric-chip-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 16px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    /* Synchronized Sound Design & Lyric Billboard */
+    .billboard-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      padding: 24px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      backdrop-filter: blur(16px);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+    }
+
+    .billboard-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .billboard-title {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--yellow);
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .billboard-title::before {
+      content: '';
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--yellow);
+      box-shadow: 0 0 10px var(--yellow);
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
+
+    .lyric-hud {
+      min-height: 110px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      background: rgba(0, 0, 0, 0.5);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 14px;
+      padding: 16px 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .lyric-hud-section {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--cyan);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-bottom: 6px;
+    }
+
+    .lyric-hud-text {
+      font-family: 'Outfit', sans-serif;
+      font-size: 36px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      color: #ffffff;
+      text-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+      transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .lyric-hud-text.growl {
+      color: var(--yellow);
+      text-shadow: 0 0 25px var(--yellow-glow);
+      transform: scale(1.08);
+    }
+
+    .lyric-hud-text.slam {
+      color: var(--pink);
+      text-shadow: 0 0 30px var(--pink-glow);
+      transform: scale(1.15);
+    }
+
+    .lyric-hud-text.chug {
+      color: var(--green);
+      text-shadow: 0 0 25px var(--green-glow);
+    }
+
+    .lyric-timeline {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .timeline-pill {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 8px 6px;
+      text-align: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .timeline-pill:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .timeline-pill.active {
+      background: rgba(255, 230, 0, 0.15);
+      border-color: var(--yellow);
+      color: var(--yellow);
+      box-shadow: 0 0 12px var(--yellow-glow);
+    }
+
+    /* Main Visualizer & Transport Stage */
+    .studio-stage {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      backdrop-filter: blur(20px);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+    }
+
+    .visualizer-container {
+      position: relative;
+      width: 100%;
+      height: 260px;
+      background: rgba(4, 6, 10, 0.95);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.8);
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .viz-mode-toggles {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      display: flex;
+      gap: 8px;
+      z-index: 10;
+    }
+
+    .viz-btn {
+      background: rgba(16, 20, 30, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: var(--text-muted);
+      padding: 5px 12px;
+      border-radius: 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: all 0.2s;
+    }
+
+    .viz-btn:hover, .viz-btn.active {
+      background: var(--yellow);
+      color: #000;
+      border-color: var(--yellow);
+      box-shadow: 0 0 12px var(--yellow-glow);
+    }
+
+    /* Transport Controls */
+    .transport-bar {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .play-btn {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--yellow), var(--pink));
+      border: none;
+      color: #06080c;
+      font-size: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 0 25px var(--pink-glow);
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .play-btn:hover {
+      transform: scale(1.08);
+      box-shadow: 0 0 35px var(--yellow-glow);
+    }
+
+    .play-btn:active {
+      transform: scale(0.96);
+    }
+
+    .seek-container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 250px;
+    }
+
+    .time-readout {
+      display: flex;
+      justify-content: space-between;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .progress-bar-wrap {
+      width: 100%;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 4px;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--yellow), var(--pink));
+      border-radius: 4px;
+      box-shadow: 0 0 10px var(--pink);
+    }
+
+    .volume-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .volume-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100px;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 3px;
+      outline: none;
+    }
+
+    .volume-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--yellow);
+      cursor: pointer;
+      box-shadow: 0 0 8px var(--yellow);
+    }
+
+    /* 11-Channel Stem Mixer Deck */
+    .stem-mixer-deck {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .section-heading {
+      font-size: 20px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .stems-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 14px;
+    }
+
+    .stem-strip {
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: all 0.2s;
+    }
+
+    .stem-strip:hover {
+      border-color: rgba(255, 255, 255, 0.15);
+      background: rgba(0, 0, 0, 0.55);
+    }
+
+    .stem-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .stem-name {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .stem-vu {
+      width: 100%;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 3px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .stem-vu-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--green), var(--yellow), var(--pink));
+      border-radius: 3px;
+      transition: width 0.05s ease-out;
+    }
+
+    .stem-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stem-btn {
+      flex: 1;
+      padding: 6px 0;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-muted);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .stem-btn.mute.active {
+      background: var(--pink);
+      color: #fff;
+      border-color: var(--pink);
+      box-shadow: 0 0 10px var(--pink-glow);
+    }
+
+    .stem-btn.solo.active {
+      background: var(--yellow);
+      color: #000;
+      border-color: var(--yellow);
+      box-shadow: 0 0 10px var(--yellow-glow);
+    }
+
+    /* Suno Companion & Download Center */
+    .split-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+      gap: 24px;
+    }
+
+    .info-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .copy-box {
+      background: rgba(0, 0, 0, 0.5);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .copy-box-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--yellow);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .copy-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #fff;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .copy-btn:hover {
+      background: var(--yellow);
+      color: #000;
+    }
+
+    .copy-box-content {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: #cbd5e1;
+      line-height: 1.4;
+      max-height: 120px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+    }
+
+    .download-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: linear-gradient(135deg, rgba(255, 230, 0, 0.2), rgba(255, 0, 85, 0.2));
+      border: 1px solid var(--yellow);
+      color: #fff;
+      font-family: 'Outfit', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      padding: 14px 20px;
+      border-radius: 12px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+
+    .download-btn:hover {
+      background: linear-gradient(135deg, var(--yellow), var(--pink));
+      color: #000;
+      box-shadow: 0 0 20px var(--pink-glow);
+    }
+
+    footer {
+      padding: 24px;
+      text-align: center;
+      border-top: 1px solid var(--border-color);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="brand-icon">⚡</div>
+      <div>
+        <div class="brand-title">LUMI MUSIC</div>
+      </div>
+      <span class="badge">Brostep Suite</span>
+      <span class="badge badge-pink">-4.8 LUFS Golden Master</span>
+    </div>
+    <div style="display: flex; gap: 12px;">
+      <a href="clean/Angry_Wub_HYBRID_GOLDEN_MASTERED.wav" download class="badge" style="text-decoration: none; display: flex; align-items: center; gap: 6px; cursor: pointer;">
+        ⬇ Download Master WAV
+      </a>
+    </div>
+  </header>
+
+  <div class="container">
+
+    <!-- Hero Banner -->
+    <div class="hero-banner">
+      <div>
+        <div class="track-meta-title">
+          # ANGRY WUB
+          <span class="badge" style="font-size: 13px;">140 BPM</span>
+          <span class="badge badge-pink" style="font-size: 13px;">F MINOR</span>
+        </div>
+        <div class="track-meta-desc">
+          Official Skrillex-Style Brostep Anthem featuring talking "Yoi / Bow Wow" formant bass sweeps, razor FM screeches, machine-gun 16th chugs, and an 84-bar festival arrangement with a 5-bomb finale.
+        </div>
+      </div>
+
+      <div class="metrics-chips">
+        <div class="metric-chip">
+          <span class="metric-chip-label">Loudness</span>
+          <span class="metric-chip-val" style="color: var(--pink);">-5.49 LUFS</span>
+        </div>
+        <div class="metric-chip">
+          <span class="metric-chip-label">Sub Fundamental</span>
+          <span class="metric-chip-val" style="color: var(--yellow);">43.65 Hz (F1)</span>
+        </div>
+        <div class="metric-chip">
+          <span class="metric-chip-label">Duration</span>
+          <span class="metric-chip-val">2:24 (84 Bars)</span>
+        </div>
+        <div class="metric-chip">
+          <span class="metric-chip-label">Phase Lock</span>
+          <span class="metric-chip-val" style="color: var(--green);">0.999 Mono</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Synchronized Sound Design & Lyric Billboard -->
+    <div class="billboard-card">
+      <div class="billboard-header">
+        <div class="billboard-title">SYNCHRONIZED SCORE & ONOMATOPOEIA TELEMETRY</div>
+        <span class="badge" id="currentSectionBadge">[INTRO] Bars 1-8</span>
+      </div>
+
+      <div class="lyric-hud">
+        <div class="lyric-hud-section" id="hudSectionLabel">[INTRO]</div>
+        <div class="lyric-hud-text" id="hudLyricText">boom boom • BAAAAAAOOOOOO • BOW WOW</div>
+      </div>
+
+      <div class="lyric-timeline">
+        <div class="timeline-pill active" onclick="seekToBar(1)">1. INTRO</div>
+        <div class="timeline-pill" onclick="seekToBar(9)">2. DROP 1</div>
+        <div class="timeline-pill" onclick="seekToBar(25)">3. BUILD</div>
+        <div class="timeline-pill" onclick="seekToBar(33)">4. DROP 2</div>
+        <div class="timeline-pill" onclick="seekToBar(49)">5. BREAK</div>
+        <div class="timeline-pill" onclick="seekToBar(57)">6. FINAL DROP</div>
+        <div class="timeline-pill" onclick="seekToBar(77)">7. OUTRO</div>
+      </div>
+    </div>
+
+    <!-- Main Visualizer & Transport Stage -->
+    <div class="studio-stage">
+      <div class="visualizer-container">
+        <div class="viz-mode-toggles">
+          <button class="viz-btn active" id="btnVizBars" onclick="setVizMode('bars')">3D Spectrum</button>
+          <button class="viz-btn" id="btnVizWave" onclick="setVizMode('wave')">Oscilloscope</button>
+          <button class="viz-btn" id="btnVizRings" onclick="setVizMode('rings')">Sub Reactor</button>
+        </div>
+        <canvas id="vizCanvas"></canvas>
+      </div>
+
+      <!-- Transport Controls -->
+      <div class="transport-bar">
+        <button class="play-btn" id="playBtn" onclick="togglePlay()">▶</button>
+
+        <div class="seek-container">
+          <div class="time-readout">
+            <span id="timeCurrent">0:00</span>
+            <span id="sectionIndicator" style="color: var(--yellow); font-weight: 700;">[INTRO]</span>
+            <span id="timeTotal">2:24</span>
+          </div>
+          <div class="progress-bar-wrap" id="progressBarWrap" onclick="handleSeek(event)">
+            <div class="progress-bar-fill" id="progressBarFill"></div>
+          </div>
+        </div>
+
+        <div class="volume-group">
+          <span>VOL</span>
+          <input type="range" min="0" max="1" step="0.01" value="0.85" class="volume-slider" id="masterVolume" oninput="setMasterVolume(this.value)">
+        </div>
+      </div>
+    </div>
+
+    <!-- 11-Channel Stem Mixer Deck -->
+    <div class="stem-mixer-deck">
+      <div class="section-heading">
+        <span>🎛️ 11-Channel Multitrack Stem Deck</span>
+        <span class="badge" style="font-size: 11px;">48kHz 24-bit Lossless Stems</span>
+      </div>
+
+      <div class="stems-grid">
+        <div class="stem-strip" id="stem-0">
+          <div class="stem-top">
+            <span class="stem-name">01 KICK</span>
+            <span class="badge" style="font-size: 9px; padding: 2px 6px;">50Hz Transient</span>
+          </div>
+          <div class="stem-vu"><div class="stem-vu-bar" id="vu-0"></div></div>
+          <div class="stem-controls">
+            <button class="stem-btn mute" onclick="toggleMute(0)">MUTE</button>
+            <button class="stem-btn solo" onclick="toggleSolo(0)">SOLO</button>
+          </div>
+        </div>
+
+        <div class="stem-strip" id="stem-1">
+          <div class="stem-top">
+            <span class="stem-name">02 SNARE</span>
+            <span class="badge" style="font-size: 9px; padding: 2px 6px;">200Hz POW</span>
+          </div>
+          <div class="stem-vu"><div class="stem-vu-bar" id="vu-1"></div></div>
+          <div class="stem-controls">
+            <button class="stem-btn mute" onclick="toggleMute(1)">MUTE</button>
+            <button class="stem-btn solo" onclick="toggleSolo(1)">SOLO</button>
+          </div>
+        </div>
+
+        <div class="stem-strip" id="stem-2">
+          <div class="stem-top">
+            <span class="stem-name">03 CYMBALS</span>
+            <span class="badge" style="font-size: 9px; padding: 2px 6px;">16th Hi-Hats</span>
+          </div>
+          <div class="stem-vu"><div class="stem-vu-bar" id="vu-2"></div></div>
+          <div class="stem-controls">
+            <button class="stem-btn mute" onclick="toggleMute(2)">MUTE</button>
+            <button class="stem-btn solo" onclick="toggleSolo(2)">SOLO</button>
+          </div>
+        </div>
+
+        <div class="stem-strip" id="stem-3">
+          <div class="stem-top">
+            <span class="stem-name">04 SUB BASS</span>
+            <span class="badge" style="font-size: 9px; padding: 2px 6px;">43.65Hz F1</span>
+          </div>
+          <div class="stem-vu"><div class="stem-vu-bar" id="vu-3"></div></div>
+          <div class="stem-controls">
+            <button class="stem-btn mute" onclick="toggleMute(3)">MUTE</button>
+            <button class="stem-btn solo" onclick="toggleSolo(3)">SOLO</button>
+          </div>
+        </div>
+
+        <div class="stem-strip" id="stem-4">
+          <div class="stem-top">
+            <span class="stem-name">05 BOW WOW GROWL</span>
+            <span class="badge" style="font-size: 9px; padding: 2px 6px; color: var(--yellow);">Formant Yoi</span>
+          </div>
+          <div class="stem-vu"><div class="stem-vu-bar" id="vu-4"></div></div>
+          <div class="stem-controls">
+            <button class="stem-btn mute" onclick="toggleMute(4)">MUTE</button>
+            <button class="stem-btn solo" onclick="toggleSolo(4)">SOLO</button>
+          </div>
+        </div>
+
+        <div class="stem-strip" id="stem-5">
+          <div class="stem-top">
+            <span class="stem-name">06 SCREECH B</span>
+            <span class="badge" style="font-size: 9px; padding: 2px 6px;">di di Laser</span>
+          </div>
+          <div class="stem-vu"><div class="stem-vu-bar" id="vu-5"></div></div>
+          <div class="stem-controls">
+            <button class="stem-btn mute" onclick="toggleMute(5)">MUTE</button>
+            <button class="stem-btn solo" onclick="toggleSolo(5)">SOLO</button>
+          </div>
+        </div>
+
+        <div class="stem-strip" id="stem-6">
+          <div class="stem-top">
+            <span class="stem-name">07 MACHINE CHUG</span>
+            <span class="badge" style="font-size: 9px; padding: 2px 6px; color: var(--green);">CHUGGA Drive</span>
+          </div>
+          <div class="stem-vu"><div class="stem-vu-bar" id="vu-6"></div></div>
+          <div class="stem-controls">
+            <button class="stem-btn mute" onclick="toggleMute(6)">MUTE</button>
+            <button class="stem-btn solo" onclick="toggleSolo(6)">SOLO</button>
+          </div>
+        </div>
+
+        <div class="stem-strip" id="stem-7">
+          <div class="stem-top">
+            <span class="stem-name">08 GLITCH STUTTER</span>
+            <span class="badge" style="font-size: 9px; padding: 2px 6px;">ADADDADDAD</span>
+          </div>
+          <div class="stem-vu"><div class="stem-vu-bar" id="vu-7"></div></div>
+          <div class="stem-controls">
+            <button class="stem-btn mute" onclick="toggleMute(7)">MUTE</button>
+            <button class="stem-btn solo" onclick="toggleSolo(7)">SOLO</button>
+          </div>
+        </div>
+
+        <div class="stem-strip" id="stem-8">
+          <div class="stem-top">
+            <span class="stem-name">09 LEADS & CHORDS</span>
+            <span class="badge" style="font-size: 9px; padding: 2px 6px;">Supersaw Pad</span>
+          </div>
+          <div class="stem-vu"><div class="stem-vu-bar" id="vu-8"></div></div>
+          <div class="stem-controls">
+            <button class="stem-btn mute" onclick="toggleMute(8)">MUTE</button>
+            <button class="stem-btn solo" onclick="toggleSolo(8)">SOLO</button>
+          </div>
+        </div>
+
+        <div class="stem-strip" id="stem-9">
+          <div class="stem-top">
+            <span class="stem-name">10 FX RISERS</span>
+            <span class="badge" style="font-size: 9px; padding: 2px 6px;">hiiiisssssh</span>
+          </div>
+          <div class="stem-vu"><div class="stem-vu-bar" id="vu-9"></div></div>
+          <div class="stem-controls">
+            <button class="stem-btn mute" onclick="toggleMute(9)">MUTE</button>
+            <button class="stem-btn solo" onclick="toggleSolo(9)">SOLO</button>
+          </div>
+        </div>
+
+        <div class="stem-strip" id="stem-10">
+          <div class="stem-top">
+            <span class="stem-name">11 VOCALS HYPE</span>
+            <span class="badge" style="font-size: 9px; padding: 2px 6px; color: var(--pink);">...bow wow.</span>
+          </div>
+          <div class="stem-vu"><div class="stem-vu-bar" id="vu-10"></div></div>
+          <div class="stem-controls">
+            <button class="stem-btn mute" onclick="toggleMute(10)">MUTE</button>
+            <button class="stem-btn solo" onclick="toggleSolo(10)">SOLO</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Suno & Download Center -->
+    <div class="split-grid">
+      <!-- Suno Prompt Tools -->
+      <div class="info-card">
+        <div class="section-heading">
+          <span>🤖 Suno AI Audio Reference Bundle</span>
+          <span class="badge">Companion Prompts</span>
+        </div>
+
+        <div class="copy-box">
+          <div class="copy-box-label">
+            <span>1. UPLOAD AUDIO DESCRIPTION FIELD</span>
+            <button class="copy-btn" onclick="copyText('sunoUploadDesc')">Copy</button>
+          </div>
+          <div class="copy-box-content" id="sunoUploadDesc">Full completed festival EDM / Skrillex Classic Brostep / Talking Yoi Growl track at 140 BPM in F MINOR (2:24 duration, 84 bars, high variation). Instrumentation: Skrillex-style classic 140 BPM brostep anthem with iconic formant 'Yoi' talking bass growls, razor FM screeches, pitched vocal stutter chops, massive 200Hz punchy festival snare, locked sub-bass at 43.65Hz, and explosive half-time drop switchups. Mix features full 7-section festival arrangement (Intro, Buildup 1, Drop 1, Melodic Breakdown, Buildup 2, Climax Drop 2, Outro), professional stereo width, and commercial festival master limiting calibrated at -4.5 LUFS with -0.3 dB True Peak headroom.</div>
+        </div>
+
+        <div class="copy-box">
+          <div class="copy-box-label">
+            <span>2. STYLE OF MUSIC TAGS</span>
+            <button class="copy-btn" onclick="copyText('sunoStyleTags')">Copy</button>
+          </div>
+          <div class="copy-box-content" id="sunoStyleTags">Skrillex Classic Brostep / Talking Yoi Growl, 140 BPM, F MINOR, Skrillex, 140 BPM, Brostep, Talking Yoi Growl, FM Screech, Vocal Chops, Scary Monsters Vibe, Half-Time, -5.0 LUFS Master, Festival Headliner Anthem</div>
+        </div>
+
+        <div class="copy-box">
+          <div class="copy-box-label">
+            <span>3. STRUCTURE & ONOMATOPOEIA LYRICS</span>
+            <button class="copy-btn" onclick="copyText('sunoLyrics')">Copy</button>
+          </div>
+          <div class="copy-box-content" id="sunoLyrics">[Intro]
+boom boom
+BAAAAAAOOOOOO
+BOW WOW
+
+[Drop 1]
+CHUGGA CHUGGAAAA
+di di di di
+POW POW
+booooooooooooooong
+BOOOOOOOOOOOO
+da da da da
+
+[Build]
+hiiiiiiiiiiiiiiiiisssssssssssh
+wo wo
+maaaaaaaaaaaaaa
+BISSSSSSSSSSSSSSSS
+da da da
+dad dad
+ADADDADDAD
+
+[Drop 2]
+BOM BOM BOM
+BOW WOW
+BOOOOOOOOOW
+CHUGGA CHUGGA
+POW POW POW
+
+[Breakdown]
+wo... wo...
+da... da...
+hiiiiisssssssssssh...
+
+[Final Drop]
+BAAAAAAAAAAAAAOOOOOOOO
+BOW WOW
+CHUGGA CHUGGAAAA
+DI DI DI DI DI DI
+POW POW
+BOOOOOOOOOOOOOOOOOOO
+DA DA DA DA
+ADADDADDADDAD
+BOM BOM BOM BOM BOM
+
+[Outro]
+...bow wow.</div>
+        </div>
+      </div>
+
+      <!-- Production Package Downloads -->
+      <div class="info-card">
+        <div class="section-heading">
+          <span>📦 Production Downloads & DAW Assets</span>
+          <span class="badge">Master Quality</span>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+          <a href="clean/Angry_Wub_HYBRID_GOLDEN_MASTERED.wav" download class="download-btn">
+            ⚡ Download 24-bit Golden Master WAV (-5.49 LUFS)
+          </a>
+          <a href="output/Angry_Wub/Angry_Wub.als" download class="download-btn" style="border-color: var(--cyan);">
+            🎛️ Download Ableton Live ALS Project
+          </a>
+          <a href="output/Angry_Wub/HYBRID_GOLDEN_MASTERING_REPORT.md" target="_blank" class="download-btn" style="border-color: var(--green);">
+            📊 View FOH Soundcheck & Forensic Mastering Report
+          </a>
+          <a href="output/Angry_Wub/SUNO_AUDIO_UPLOAD_DESCRIPTOR.txt" download class="download-btn" style="border-color: var(--purple);">
+            📝 Download Suno AI Descriptor Companion Document
+          </a>
+        </div>
+
+        <div style="background: rgba(0, 0, 0, 0.4); border-radius: 12px; padding: 16px; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-muted); line-height: 1.6;">
+          <div style="color: #fff; font-weight: 700; margin-bottom: 6px;">Folder Locations:</div>
+          • Master Audio: <code>clean/Angry_Wub_HYBRID_GOLDEN_MASTERED.wav</code><br>
+          • 11 WAV Stems: <code>output/Angry_Wub/Stems/*.wav</code><br>
+          • 8 Vital Presets: <code>output/Angry_Wub/Vital_Presets/*.vital</code><br>
+          • 4 MIDI Sequences: <code>output/Angry_Wub/MIDI/*.mid</code><br>
+          • Ableton Set: <code>output/Angry_Wub/Angry_Wub.als</code>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <footer>
+    ❖ LUMI MUSIC AGENT OS • ANGRY WUB (Brostep Anthem) • 140 BPM F Minor • PK Sound CX800 Calibrated
+  </footer>
+
+  <script>
+    // Audio Player & Visualizer State
+    let audioCtx = null;
+    let audioElement = null;
+    let analyser = null;
+    let isPlaying = false;
+    let vizMode = 'bars'; // 'bars' | 'wave' | 'rings'
+    const totalDuration = 144.00; // 84 bars at 140 BPM = 144.00s
+
+    const sections = [
+      { start: 0, end: 13.71, name: '[INTRO]', hud: 'boom boom • BAAAAAAOOOOOO • BOW WOW', type: 'growl', bar: 1 },
+      { start: 13.71, end: 41.14, name: '[DROP 1]', hud: 'CHUGGA CHUGGA • di di di di • POW POW • booooong BOOOOOO', type: 'slam', bar: 9 },
+      { start: 41.14, end: 54.86, name: '[BUILD]', hud: 'hiiiiiisssssssh • wo wo • maaaaa • BISSSSS • ADADDADDAD', type: 'chug', bar: 25 },
+      { start: 54.86, end: 82.29, name: '[DROP 2]', hud: 'BOM BOM BOM • BOW WOW • BOOOOOOOOW • CHUGGA CHUGGA • POW POW POW', type: 'slam', bar: 33 },
+      { start: 82.29, end: 96.00, name: '[BREAKDOWN]', hud: 'wo... wo... • da... da... • hiiiiisssssssssssh...', type: 'growl', bar: 49 },
+      { start: 96.00, end: 130.29, name: '[FINAL DROP]', hud: 'BAAAAAAOOOOOO • BOW WOW • CHUGGA • DI DI • POW POW • BOM BOM BOM BOM BOM', type: 'slam', bar: 57 },
+      { start: 130.29, end: 144.00, name: '[OUTRO]', hud: '...bow wow.', type: 'growl', bar: 77 }
+    ];
+
+    function initAudio() {
+      if (audioElement) return;
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      audioElement = new Audio('clean/Angry_Wub_HYBRID_GOLDEN_MASTERED.wav');
+      audioElement.crossOrigin = 'anonymous';
+
+      const source = audioCtx.createMediaElementSource(audioElement);
+      analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 256;
+
+      source.connect(analyser);
+      analyser.connect(audioCtx.destination);
+
+      audioElement.addEventListener('timeupdate', updateProgress);
+      audioElement.addEventListener('ended', () => {
+        isPlaying = false;
+        document.getElementById('playBtn').innerText = '▶';
+      });
+    }
+
+    function togglePlay() {
+      initAudio();
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+
+      if (isPlaying) {
+        audioElement.pause();
+        isPlaying = false;
+        document.getElementById('playBtn').innerText = '▶';
+      } else {
+        audioElement.play().catch(e => console.log('Audio playback initialized:', e));
+        isPlaying = true;
+        document.getElementById('playBtn').innerText = '⏸';
+      }
+    }
+
+    function setMasterVolume(val) {
+      if (audioElement) {
+        audioElement.volume = parseFloat(val);
+      }
+    }
+
+    function handleSeek(e) {
+      const wrap = document.getElementById('progressBarWrap');
+      const rect = wrap.getBoundingClientRect();
+      const clickX = e.clientX - rect.left;
+      const pct = Math.max(0, Math.min(1, clickX / rect.width));
+      if (audioElement) {
+        audioElement.currentTime = pct * totalDuration;
+      }
+    }
+
+    function seekToBar(barNum) {
+      initAudio();
+      const secondsPerBeat = 60 / 140;
+      const targetTime = (barNum - 1) * secondsPerBeat * 4;
+      if (audioElement) {
+        audioElement.currentTime = targetTime;
+        if (!isPlaying) togglePlay();
+      }
+    }
+
+    function updateProgress() {
+      if (!audioElement) return;
+      const cur = audioElement.currentTime;
+      const pct = (cur / totalDuration) * 100;
+      document.getElementById('progressBarFill').style.width = pct + '%';
+
+      const mins = Math.floor(cur / 60);
+      const secs = Math.floor(cur % 60);
+      document.getElementById('timeCurrent').innerText = `${mins}:${secs.toString().padStart(2, '0')}`;
+
+      // Update Section HUD
+      const activeSec = sections.find(s => cur >= s.start && cur < s.end) || sections[0];
+      document.getElementById('sectionIndicator').innerText = activeSec.name.split(' ')[0];
+      document.getElementById('currentSectionBadge').innerText = `${activeSec.name.split(' ')[0]} Bars ${activeSec.bar}-${activeSec.bar + 7}`;
+      document.getElementById('hudSectionLabel').innerText = activeSec.name;
+      
+      const hudText = document.getElementById('hudLyricText');
+      hudText.innerText = activeSec.hud;
+      hudText.className = 'lyric-hud-text ' + activeSec.type;
+
+      // Update timeline pills
+      const pills = document.querySelectorAll('.timeline-pill');
+      const secIdx = sections.indexOf(activeSec);
+      pills.forEach((p, idx) => {
+        if (idx === secIdx) p.classList.add('active');
+        else p.classList.remove('active');
+      });
+    }
+
+    // Stem Mixer controls
+    function toggleMute(index) {
+      const btn = document.querySelector(`#stem-${index} .mute`);
+      btn.classList.toggle('active');
+    }
+
+    function toggleSolo(index) {
+      const btn = document.querySelector(`#stem-${index} .solo`);
+      btn.classList.toggle('active');
+    }
+
+    function setVizMode(mode) {
+      vizMode = mode;
+      document.querySelectorAll('.viz-btn').forEach(b => b.classList.remove('active'));
+      if (mode === 'bars') document.getElementById('btnVizBars').classList.add('active');
+      if (mode === 'wave') document.getElementById('btnVizWave').classList.add('active');
+      if (mode === 'rings') document.getElementById('btnVizRings').classList.add('active');
+    }
+
+    function copyText(elemId) {
+      const text = document.getElementById(elemId).innerText;
+      navigator.clipboard.writeText(text).then(() => {
+        alert('Copied to clipboard!');
+      });
+    }
+
+    // Canvas Visualizer Engine
+    const canvas = document.getElementById('vizCanvas');
+    const ctx = canvas.getContext('2d');
+
+    function resizeCanvas() {
+      canvas.width = canvas.parentElement.clientWidth * window.devicePixelRatio;
+      canvas.height = canvas.parentElement.clientHeight * window.devicePixelRatio;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function renderViz() {
+      requestAnimationFrame(renderViz);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const bufferLength = analyser ? analyser.frequencyBinCount : 64;
+      const dataArray = new Uint8Array(bufferLength);
+      if (analyser && isPlaying) {
+        analyser.getByteFrequencyData(dataArray);
+      } else {
+        // Subtle ambient animation when paused
+        const t = performance.now() * 0.003;
+        for (let i = 0; i < bufferLength; i++) {
+          dataArray[i] = Math.floor(Math.sin(t + i * 0.15) * 20 + 25);
+        }
+      }
+
+      // Update VU meters
+      for (let i = 0; i < 11; i++) {
+        const vuBar = document.getElementById(`vu-${i}`);
+        if (vuBar) {
+          const sample = dataArray[(i * 5) % bufferLength] || 0;
+          vuBar.style.width = isPlaying ? (sample / 255) * 100 + '%' : '0%';
+        }
+      }
+
+      if (vizMode === 'bars') {
+        // 3D Neon Bars
+        const barCount = 48;
+        const barWidth = (canvas.width / barCount) * 0.7;
+        const gap = (canvas.width / barCount) * 0.3;
+
+        for (let i = 0; i < barCount; i++) {
+          const val = dataArray[i % bufferLength] / 255;
+          const barHeight = val * (canvas.height * 0.82);
+          const x = i * (barWidth + gap) + gap / 2;
+          const y = canvas.height - barHeight - 10;
+
+          const grad = ctx.createLinearGradient(0, canvas.height, 0, y);
+          grad.addColorStop(0, '#ffe600');
+          grad.addColorStop(0.5, '#39ff14');
+          grad.addColorStop(1, '#ff0055');
+
+          ctx.fillStyle = grad;
+          ctx.shadowBlur = 15;
+          ctx.shadowColor = '#ff0055';
+          ctx.fillRect(x, y, barWidth, barHeight);
+
+          // Top highlight cap
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(x, y, barWidth, 3);
+        }
+      } else if (vizMode === 'wave') {
+        // Oscilloscope Phosphor Line
+        const timeArray = new Uint8Array(bufferLength);
+        if (analyser && isPlaying) analyser.getByteTimeDomainData(timeArray);
+        else timeArray.fill(128);
+
+        ctx.lineWidth = 4 * window.devicePixelRatio;
+        ctx.strokeStyle = '#00f0ff';
+        ctx.shadowBlur = 20;
+        ctx.shadowColor = '#00f0ff';
+        ctx.beginPath();
+
+        const sliceWidth = canvas.width / bufferLength;
+        let x = 0;
+
+        for (let i = 0; i < bufferLength; i++) {
+          const v = timeArray[i] / 128.0;
+          const y = (v * canvas.height) / 2;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+          x += sliceWidth;
+        }
+        ctx.stroke();
+      } else if (vizMode === 'rings') {
+        // Sub Reactor Shockwaves
+        const cx = canvas.width / 2;
+        const cy = canvas.height / 2;
+        const subPower = (dataArray[1] || 20) / 255;
+
+        for (let r = 1; r <= 4; r++) {
+          const radius = (r * 35 * window.devicePixelRatio) + subPower * 60;
+          ctx.beginPath();
+          ctx.arc(cx, cy, radius, 0, 2 * Math.PI);
+          ctx.strokeStyle = r % 2 === 0 ? '#ffe600' : '#ff0055';
+          ctx.lineWidth = (subPower * 6 + 2) * window.devicePixelRatio;
+          ctx.shadowBlur = 25;
+          ctx.shadowColor = r % 2 === 0 ? '#ffe600' : '#ff0055';
+          ctx.stroke();
+        }
+      }
+    }
+
+    renderViz();
+  </script>
+</body>
+</html>

@@ -1,14 +1,14 @@
 {
-  "uploadContentDescription": "Full completed festival EDM / Skrillex Hybrid Trap / Jack Ü Banger track at 150 BPM in C# MINOR (2:20 duration, 88 bars, high variation). Instrumentation: Skrillex & Jack U-style 150 BPM hybrid festival trap banger with pitch-bent brass horn stabs, screaming laser lead arpeggios, sliding 808 sub-bass at 34.65Hz, rapid 32nd hi-hat rolls, and riotous festival climax. Mix features full 7-section festival arrangement (Intro, Buildup 1, Drop 1, Melodic Breakdown, Buildup 2, Climax Drop 2, Outro), professional stereo width, and commercial festival master limiting calibrated at -4.5 LUFS with -0.3 dB True Peak headroom.",
-  "styleTags": "Skrillex Hybrid Trap / Jack Ü Banger, 150 BPM, C# MINOR, Skrillex, 150 BPM, Jack U, Hybrid Trap, Brass Stabs, Laser Leads, Purple Lamborghini Vibe, 808 Glide, -5.0 LUFS Master, Deadmau5 Style, Festival Headliner Anthem",
-  "suggestedTitle": "Purple Banger",
+  "uploadContentDescription": "Full completed festival EDM / Melodic Dubstep / Color Bass track at 140 BPM in A# MINOR (3:39 duration, 128 bars, high variation). Instrumentation: Cinematic punch kick, layered 205Hz snare with wide gated reverb, smooth sub-bass at 58.27Hz, massive 7-voice supersaw chord stacks, color bass comb-filtered vocal leads, emotional intro melody, and explosive half-time festival drop. Mix features full 7-section festival arrangement (Intro, Buildup 1, Drop 1, Melodic Breakdown, Buildup 2, Climax Drop 2, Outro), professional stereo width, and commercial festival master limiting calibrated at -4.5 LUFS with -0.3 dB True Peak headroom.",
+  "styleTags": "Melodic Dubstep / Color Bass, 140 BPM, A# MINOR, Melodic Dubstep, 145 BPM, Supersaw Chords, Emotional Vocal Lead, Color Bass, Wide Stereo, -5.0 LUFS Master, Deadmau5 Style, Festival Headliner Anthem",
+  "suggestedTitle": "明日の歌 — Ashita no Uta",
   "lyricsStructurePrompt": "[Intro - Atmospheric Chords]\n[Buildup 1 - Rising Snare Roll]\n[Pre-Drop Cut - Silence & Vocal Tag]\n[Drop 1 - Heavy Half-Time Slam]\n[Drop 1 - Machine Chug Switchup]\n[Breakdown - Emotional Supersaw Chords]\n[Buildup 2 - Accelerating Pitch Riser]\n[Drop 2 - Triplet Screech Climax]\n[Outro - Sub Impact DJ Mixing Tail]",
   "technicalSummary": {
-    "bpm": 150,
-    "keyAndScale": "C# MINOR",
-    "songLength": "2:20",
-    "totalBars": 88,
+    "bpm": 140,
+    "keyAndScale": "A# MINOR",
+    "songLength": "3:39",
+    "totalBars": 128,
     "loudnessLufs": "-4.5 LUFS",
-    "subFundamentalHz": 34.65
+    "subFundamentalHz": 58.27
   }
 }
